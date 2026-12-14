@@ -1,7 +1,7 @@
-"""Record the palace's sounds with Microsoft neural voices (edge-tts), on your PC.
+"""Record the palace's sounds on your PC: Google's Chinese voice (default) or Microsoft neural voices.
 
-    make_audio.bat                 # Windows: installs edge-tts, records, rebuilds the index
-    python tools/make_audio.py [--voice xiaoxiao|yunxi|hsiaochen] [--force]
+    make_audio.bat                 # Windows: installs gTTS + edge-tts, records, rebuilds the index
+    python tools/make_audio.py [--voice google|google-cn|xiaoxiao|yunxi|hsiaochen|all] [--force]
 
 Writes web/audio/<voice>/<name>.mp3 and web/data/audio-index.js (window.RICCI_AUDIO).
 Needs the internet while it runs; afterwards the app plays the clips offline.
@@ -16,6 +16,7 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+GOOGLE = {"google": "zh-TW", "google-cn": "zh-CN"}  # gTTS (Google Translate's voice)
 VOICES = {
     "xiaoxiao": "zh-CN-XiaoxiaoNeural",   # Mandarin, female (default)
     "yunxi": "zh-CN-YunxiNeural",         # Mandarin, male
@@ -63,6 +64,18 @@ def write_index():
     print(f"index: {sum(len(v) for v in index.values())} clips in {len(index)} voice(s)")
 
 
+def record_google(voice_key, force):
+    from gtts import gTTS
+    folder = ROOT / "web" / "audio" / voice_key
+    folder.mkdir(parents=True, exist_ok=True)
+    todo = [t for t in items() if force or not (folder / f"{clip_name(t[0])}.mp3").exists()]
+    print(f"{voice_key}: {len(todo)} clips to record")
+    for i, (text, say, kind) in enumerate(todo, 1):
+        gTTS(say, lang=GOOGLE[voice_key], slow=(kind == "char")).save(str(folder / f"{clip_name(text)}.mp3"))
+        if i % 20 == 0:
+            print(f"  {i}/{len(todo)}")
+
+
 async def record(voice_key, force):
     import edge_tts
     folder = ROOT / "web" / "audio" / voice_key
@@ -78,13 +91,16 @@ async def record(voice_key, force):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--voice", default="xiaoxiao", choices=sorted(VOICES) + ["all"])
+    ap.add_argument("--voice", default="google", choices=sorted(GOOGLE) + sorted(VOICES) + ["all"])
     ap.add_argument("--force", action="store_true", help="record again even if the clip exists")
     ap.add_argument("--index-only", action="store_true")
     a = ap.parse_args()
     if not a.index_only:
-        for v in (sorted(VOICES) if a.voice == "all" else [a.voice]):
-            asyncio.run(record(v, a.force))
+        for v in (sorted(GOOGLE) + sorted(VOICES) if a.voice == "all" else [a.voice]):
+            if v in GOOGLE:
+                record_google(v, a.force)
+            else:
+                asyncio.run(record(v, a.force))
     write_index()
 
 
