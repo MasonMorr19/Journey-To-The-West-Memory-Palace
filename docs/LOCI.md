@@ -16,7 +16,7 @@ second source.
   hear there), **手 hand** (something you make, hold or taste).
   Each hook holds one character.
 - 20 cities x 3 hooks = **60 loci**. With the Reception Hall (5), the road
-  from Italy (12) and the closing bridge (1), the palace has **78 stations**.
+  from Italy (12) and the closing bridge (1), the palace has **79 stations** (the bridge holds two: 橋 and 平).
   Every 10th station carries Ricci's 十 mark.
 
 ## Walk 1: Ricci's road (1552-1610)
@@ -73,7 +73,7 @@ Told as "we keep walking": from Xi'an, where Xuanzang set out west
 ## Notes
 
 - 60 different characters in the hooks, no repeats; with the hall, prologue
-  and bridge, 78 head characters, plus their parts (~150 characters in all).
+  and bridge, 79 head characters, plus their parts (169 characters in all).
 - Some hook characters are hard to write (霧, 鍋, 麵, 鐘). They stay because
   their parts teach a lot (雨 rain, 金 metal, 麥 wheat), and the app shows the
   parts first.
