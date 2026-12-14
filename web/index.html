@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>利瑪竇記憶宮殿 · Ricci Memory Palace</title>
 <style>
-:root{--paper:#f5eedc;--card:#fffaf0;--ink:#1f1c18;--soft:#6b6257;--seal:#b3261e;--jade:#2f7d62;--gold:#b8860b;--line:#d9cdb3;
- --t1:#c0392b;--t2:#c77d0a;--t3:#1e8449;--t4:#2471a3;--t5:#7f8c8d}
+:root{--paper:#f3ead3;--card:rgba(32,22,17,.78);--ink:#f1ead9;--soft:#b9ab92;--seal:#d0483c;--jade:#4fb38a;--gold:#d9a845;--line:rgba(217,168,69,.28);
+ --tile:rgba(255,248,230,.06);--tile2:rgba(217,168,69,.22);--ok:rgba(79,179,138,.22);--no:rgba(208,72,60,.22);
+ --t1:#ff7a6b;--t2:#f5b041;--t3:#58d68d;--t4:#6cb4f0;--t5:#aab7b8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:20px/1.55 "Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","PMingLiU","Microsoft JhengHei","Songti TC",Georgia,serif}
-header{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.7rem 1rem;border-bottom:2px solid var(--line);background:var(--card)}
+body{margin:0;min-height:100vh;color:var(--ink);font:20px/1.55 Georgia,"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","PMingLiU","Microsoft JhengHei","Songti TC",serif;
+ background:radial-gradient(ellipse at 20% 0%,#4a2a1c 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#1d2a24 0%,transparent 50%),linear-gradient(160deg,#2b1b14 0%,#160f0c 55%,#0b0807 100%);background-attachment:fixed}
+header{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.7rem 1rem;border-bottom:2px solid var(--line);background:rgba(15,10,8,.7)}
 header h1{font-size:1.35rem;margin:0 1rem 0 0}
 header h1 small{font-size:.8rem;color:var(--soft);font-weight:normal}
-button,select{font:inherit;font-size:1rem;padding:.35rem .8rem;border:1px solid var(--line);border-radius:.5rem;background:#fff;color:var(--ink);cursor:pointer}
+button,select{font:inherit;font-size:1rem;padding:.35rem .8rem;border:1px solid var(--line);border-radius:.5rem;background:var(--tile);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--seal)}
 button.on{background:var(--seal);color:#fff;border-color:var(--seal)}
 .lanterns{margin-left:auto;font-size:1rem;color:var(--soft)}
@@ -24,8 +26,8 @@ main{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:1rem;padding
 .place h3 .tier{font-size:.75rem;color:var(--soft);font-weight:normal}
 .walkhead{font-size:.9rem;color:var(--seal);border-top:1px dashed var(--line);margin-top:.6rem;padding-top:.4rem}
 .chips{display:flex;flex-wrap:wrap;gap:.3rem}
-.chip{min-width:2.4rem;padding:.1rem .35rem;font-size:1.35rem;line-height:1.6;text-align:center;border:1px solid var(--line);border-radius:.4rem;background:#fff;cursor:pointer;position:relative}
-.chip.lit{background:#fff4d6;border-color:var(--gold)}
+.chip{min-width:2.4rem;padding:.1rem .35rem;font-size:1.35rem;line-height:1.6;text-align:center;border:1px solid var(--line);border-radius:.4rem;background:var(--tile);cursor:pointer;position:relative}
+.chip.lit{background:var(--tile2);border-color:var(--gold)}
 .chip.cur{outline:3px solid var(--seal)}
 .chip .ten{position:absolute;top:-.55rem;right:-.4rem;font-size:.7rem;color:#fff;background:var(--seal);border-radius:50%;width:1.1rem;height:1.1rem;line-height:1.1rem}
 #hall{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);gap:.3rem;margin:.3rem 0;padding:.4rem;border:3px double var(--ink);border-radius:.3rem;position:relative}
@@ -34,25 +36,25 @@ main{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:1rem;padding
 #hall .door{grid-column:2;text-align:center;font-size:.75rem;color:var(--seal)}
 #card{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1.2rem 1.4rem}
 .top{display:flex;flex-wrap:wrap;gap:1.4rem;align-items:flex-start}
-#writer{width:260px;height:260px;background:#fff;border:2px solid var(--seal);border-radius:.3rem;flex:none}
+#writer{width:260px;height:260px;background:var(--paper);box-shadow:0 6px 24px rgba(0,0,0,.5);border:2px solid var(--seal);border-radius:.3rem;flex:none}
 .facts{flex:1;min-width:260px}
 .where{color:var(--soft);font-size:1rem}
 .where b{color:var(--ink)}
-.reading{font-size:2.4rem;font-family:Georgia,serif;margin:.2rem 0}
+.reading{font-size:2.4rem;margin:.2rem 0}
 .gloss{font-size:1.4rem}
-.hook{display:inline-block;font-size:.95rem;padding:.1rem .6rem;border-radius:1rem;background:#efe6cf;margin-right:.4rem}
+.hook{display:inline-block;font-size:.95rem;padding:.1rem .6rem;border-radius:1rem;background:var(--tile2);margin-right:.4rem}
 .tenmark{display:inline-block;font-size:.95rem;padding:.1rem .6rem;border-radius:1rem;background:var(--seal);color:#fff}
-.picture{font-size:1.15rem;margin:1rem 0;padding:.8rem 1rem;border-left:5px solid var(--gold);background:#fffdf6}
+.picture{font-size:1.15rem;margin:1rem 0;padding:.8rem 1rem;border-left:5px solid var(--gold);background:var(--tile)}
 .section{margin-top:1rem}
 .section h4{margin:.2rem 0 .4rem;font-size:1rem;color:var(--soft);font-weight:normal;letter-spacing:.05em}
 .parts{display:flex;flex-wrap:wrap;gap:.6rem}
-.part{border:1px solid var(--line);border-radius:.5rem;padding:.3rem .6rem;background:#fff;cursor:pointer;text-align:center}
+.part{border:1px solid var(--line);border-radius:.5rem;padding:.3rem .6rem;background:var(--tile);cursor:pointer;text-align:center}
 .part big{display:block;font-size:2.2rem;line-height:1.2}
 .part small{font-size:.8rem;color:var(--soft)}
 .family{margin-top:.5rem;font-size:1rem}
 .family .chip{font-size:1.2rem}
 .word{font-size:2rem}
-.word .py{font-size:1.2rem;font-family:Georgia,serif;margin-left:.6rem}
+.word .py{font-size:1.2rem;margin-left:.6rem}
 .word .en{font-size:1rem;color:var(--soft);display:block}
 .note{font-size:.95rem;color:var(--soft)}
 .verify{color:var(--gold);font-size:.95rem}
@@ -62,17 +64,32 @@ footer{font-size:.8rem;color:var(--soft);text-align:center;padding:1rem}
 .big{font-size:1.3rem;padding:.5rem 1.2rem}
 .hint{color:var(--soft)}
 .hearchoices{display:flex;flex-wrap:wrap;gap:.8rem;margin:.6rem 0}
-.hc{font-size:3.4rem;min-width:6rem;line-height:1.3;background:#fff}
-.tc{width:9rem;text-align:center;background:#fff}
+.hc{font-size:3.4rem;min-width:6rem;line-height:1.3}
+.tc{width:9rem;text-align:center}
 .tc small{display:block;font-size:.85rem;color:var(--soft)}
-.hc.right,.tc.right{background:#e3f3ea;border-color:var(--jade)}
-.hc.wrong,.tc.wrong{background:#f8e3e1;border-color:var(--seal)}
+.hc.right,.tc.right{background:var(--ok);border-color:var(--jade)}
+.hc.wrong,.tc.wrong{background:var(--no);border-color:var(--seal)}
 .contour{width:100%;height:3.2rem}
 .contour.small{width:4rem;height:2.2rem;vertical-align:middle}
-.hearres{display:flex;gap:1.2rem;align-items:center;margin-top:1rem;padding:1rem;border-radius:.6rem;background:#fffdf6;border:1px solid var(--line)}
+.hearres{display:flex;gap:1.2rem;align-items:center;margin-top:1rem;padding:1rem;border-radius:.6rem;background:var(--tile);border:1px solid var(--line)}
 .hearres.ok{border-color:var(--jade)}
 .bigch{font-size:5rem;line-height:1}
 .voicepick{font-size:.9rem}
+select option{background:#2b1b14;color:#f1ead9}
+.wbar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.wpick{font-size:1.6rem;min-width:3rem;line-height:1.3}
+.wh{margin:1rem 0 .4rem;font-size:1rem;color:var(--soft);font-weight:normal;letter-spacing:.05em}
+.order{display:flex;flex-wrap:wrap;gap:.4rem}
+.ofr{text-align:center}.ofr svg{display:block;border-radius:.2rem}
+.ofr small{font-size:.8rem;color:var(--soft)}
+.wmodes{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}
+.wm b{font-size:1.15rem;margin-right:.2rem}
+.wpad{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:flex-start}
+.wbox{width:300px;height:300px;background:#f3ead3;border:2px solid var(--seal);border-radius:.3rem;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.wmodel{text-align:center}.wmodel svg{border-radius:.2rem;opacity:.95}
+.wmodel small{display:block;color:var(--soft);font-size:.8rem}
+.wside{flex:1;min-width:220px;display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
+.wmsg{font-size:1.3rem;min-height:2rem}
 .t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
 </style>
 </head>
@@ -80,7 +97,7 @@ footer{font-size:.8rem;color:var(--soft);text-align:center;padding:1rem}
 <header>
   <h1>利瑪竇記憶宮殿 <small>The Matteo Ricci Memory Palace</small></h1>
   <button id="w0" class="on">All</button><button id="w1">Walk 1: Ricci's road</button><button id="w2">Walk 2: onward</button>
-  <span style="width:1rem"></span><button id="mWalk" class="on">🏛 Walk</button><button id="mHear">👂 Hear</button>
+  <span style="width:1rem"></span><button id="mWalk" class="on">🏛 Walk</button><button id="mHear">👂 Hear</button><button id="mWrite">✍ Write</button>
   <select id="voice" class="voicepick" title="Voice"></select>
   <span class="lanterns" id="lanterns"></span>
 </header>
@@ -93,6 +110,7 @@ footer{font-size:.8rem;color:var(--soft);text-align:center;padding:1rem}
 <script src="data/ricci-data.js"></script>
 <script src="data/audio-index.js"></script>
 <script src="hear.js"></script>
+<script src="write.js"></script>
 <script>
 "use strict";
 const D = window.RICCI_DATA;
@@ -164,7 +182,8 @@ function drawRoad() {
   $("road").innerHTML = h;
   $("road").querySelectorAll(".chip").forEach(el => el.onclick = () => go(+el.dataset.i));
   const lit = Object.keys(prog.lit).length;
-  $("lanterns").textContent = `🏮 ${lit} of ${ST.length} lanterns lit`;
+  const wr = Object.keys(prog.written || {}).length;
+  $("lanterns").textContent = `🏮 ${lit} of ${ST.length} lanterns lit` + (wr ? ` · 🖌 ${wr} written` : "");
 }
 
 function hookIcon(h) { return h.startsWith("看") ? "👁 看 sight" : h.startsWith("聽") ? "👂 聽 sound" : h.startsWith("手") ? "✋ 手 hand" : "🏛 " + h; }
@@ -188,7 +207,7 @@ function drawCard() {
       <div class="gloss">${esc(s.gloss)}</div>
       <div style="margin-top:.5rem"><span class="hook">${hookIcon(s.hook)}</span>${s.ten ? '<span class="tenmark">十 Ricci\'s tenth-place mark</span>' : ""}</div>
       <div class="controls">
-        <button id="hear">🔊 Hear</button><button id="strokes">✍ Watch strokes</button>
+        <button id="hear">🔊 Hear</button><button id="strokes">▶ Watch strokes</button><button id="towrite">✍ Write it</button>
         <button id="prev">◀</button><button id="next">▶</button><button id="auto">${autoTimer ? "⏸ Stop walk" : "🚶 Walk on"}</button>
       </div>
     </div>
@@ -215,6 +234,7 @@ function drawCard() {
   $("strokes").onclick = $("writer").onclick = () => writer.animateCharacter();
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   $("auto").onclick = toggleAuto;
+  $("towrite").onclick = () => setView("write");
   $("card").querySelectorAll(".part").forEach(el => el.onclick = () => { say(el.dataset.ch); });
   $("card").querySelectorAll(".family .chip").forEach(el => el.onclick = () => go(+el.dataset.i));
 }
@@ -233,10 +253,16 @@ function drawGrid() { // 米字格: the red practice grid
 
 let view = "walk";
 function setView(v) {
-  view = v; $("mWalk").classList.toggle("on", v === "walk"); $("mHear").classList.toggle("on", v === "hear");
-  if (v === "hear") RicciHear.draw($("card"), say, i => { setView("walk"); go(i); }); else drawCard();
+  view = v; ["Walk","Hear","Write"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
+  if (v === "hear") RicciHear.draw($("card"), say, i => { setView("walk"); go(i); });
+  else if (v === "write") RicciWrite.draw($("card"), WCTX);
+  else drawCard();
 }
-$("mWalk").onclick = () => setView("walk"); $("mHear").onclick = () => setView("hear");
+const WCTX = {
+  cur: () => cur, say, step: d => step(d),
+  wrote: (ch, mode, slips) => { prog.written = prog.written || {}; const lv = {trace: 1, copy: 2, memory: 3}[mode] || 0; if (lv > (prog.written[ch] || 0)) prog.written[ch] = lv; save(); drawRoad(); }
+};
+$("mWalk").onclick = () => setView("walk"); $("mHear").onclick = () => setView("hear"); $("mWrite").onclick = () => setView("write");
 (function voices() {
   const keys = Object.keys(AUD), names = {xiaoxiao: "Xiaoxiao (Mandarin)", yunxi: "Yunxi (Mandarin, male)", hsiaochen: "HsiaoChen (Taiwan)"};
   $("voice").innerHTML = keys.map(k => `<option value="${k}">${names[k] || k}</option>`).join("") + '<option value="browser">Browser voice</option>';
@@ -245,7 +271,7 @@ $("mWalk").onclick = () => setView("walk"); $("mHear").onclick = () => setView("
 })();
 function go(i) {
   cur = i; prog.cur = i; prog.lit[ST[i].n] = 1; save();
-  drawRoad(); if (view === "walk") drawCard(); else setView("walk");
+  drawRoad(); if (view === "write") RicciWrite.draw($("card"), WCTX); else if (view === "walk") drawCard(); else setView("walk");
   const el = document.querySelector("#road .cur"); if (el && el.scrollIntoView) el.scrollIntoView({block: "nearest"});
 }
 function step(d) {
