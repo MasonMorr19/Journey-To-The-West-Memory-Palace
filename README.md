@@ -33,6 +33,15 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   how the character joins another.
 - ◀ ▶ keys walk the palace; **Walk on** walks by itself. Each station you visit lights a 🏮 lantern
   (saved in this browser only).
+- **👂 Hear room** (button at the top): *Which character?* plays a sound and offers four
+  characters (the wrong ones share its tone or first sound, so you must really listen);
+  *Which tone?* shows the four tone shapes. 🐢 plays it slowly. Every answer leads back to its station.
+- **Recorded voices:** on the PC run `make_audio.bat` (needs internet once; installs edge-tts).
+  It records all 79 characters and 79 words into `web/audio/` and lists them in
+  `web/data/audio-index.js`; choose the voice in the box at the top
+  (`--voice yunxi` male, `--voice hsiaochen` Taiwan, `--voice all`). Characters with two readings
+  are spoken through a same-sound character (樂 as 岳 yuè) so the voice says the palace reading.
+  Until then the app uses the browser's own Chinese voice.
 - Browser check: `node tests/smoke.js` (Playwright) walks all 79 stations and saves screenshots.
 
 ---
