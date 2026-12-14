@@ -12,8 +12,10 @@ The app is being rebuilt around Matteo Ricci's own memory palace (Nanchang, 1596
 a reception hall with four character pictures (武 要 利 好), then ten halls along
 his road from Macerata to Beijing, ending on 和平 (peace). Learn each character by
 hearing it, splitting it into parts, tracing it, and building words and sentences.
-Offline web app plus a StoryMap of the journey. **Plan (waiting for approval):
-[docs/PLAN.md](docs/PLAN.md).** The sections below describe the earlier prototype.
+Offline web app plus a StoryMap of the journey. **Plan (approved 14 Dec 2026, traditional characters first): [docs/PLAN.md](docs/PLAN.md).**
+**Loci draft (20 cities, 3 hooks each, 60 loci): [docs/LOCI.md](docs/LOCI.md).**
+The earlier React Native / Java / Python prototype now lives in [`legacy/`](legacy/);
+the sections below describe that prototype.
 
 ---
 
