@@ -36,6 +36,15 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
 - **👂 Hear room** (button at the top): *Which character?* plays a sound and offers four
   characters (the wrong ones share its tone or first sound, so you must really listen);
   *Which tone?* shows the four tone shapes. 🐢 plays it slowly. Every answer leads back to its station.
+- **✍ Write room** (button at the top, or *Write it* on any card): the stroke order as a strip of
+  numbered pictures (newest stroke in red), then four ways to practise by hand, as pupils did with brush
+  and red-printed sheets: **描紅** trace over the model, **臨帖** copy with the model beside you,
+  **默寫** write from memory, and **自由** a free brush with no checking (like Diwa's Baybayin trace).
+  The first three check every stroke and its order; after a slip or two the next stroke flashes as a hint.
+  You can also practise each part on its own (the buttons beside the character). Written characters
+  count as 🖌 beside the lanterns.
+- **Look:** dark lacquer-and-ink background with rice-paper writing squares; Georgia for all
+  Latin text (Chinese falls back to the system's Chinese serif).
 - **Recorded voices:** on the PC run `make_audio.bat` (needs internet once; installs edge-tts).
   It records all 79 characters and 79 words into `web/audio/` and lists them in
   `web/data/audio-index.js`; choose the voice in the box at the top
