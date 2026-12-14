@@ -37,6 +37,8 @@ def main():
     heads = [s["char"] for s in st]
     dup = [c for c, n in Counter(heads).items() if n > 1]
     check("no repeated head character", not dup, dup)
+    wdup = [w for w, n in Counter(s["word"] for s in st).items() if n > 1]
+    check("no repeated word", not wdup, wdup)
     check("stations numbered 1..N", [s["n"] for s in st] == list(range(1, len(st) + 1)), f"{len(st)} stations")
     check("十 mark on every 10th station", all(s["ten"] == (s["n"] % 10 == 0) for s in st))
     nostroke = [c for c in chars if "strokes" not in chars[c]]
