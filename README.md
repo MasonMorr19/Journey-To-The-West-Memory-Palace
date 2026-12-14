@@ -6,6 +6,17 @@
 
 ---
 
+## 🧭 New direction (December 2026): the Matteo Ricci Memory Palace
+
+The app is being rebuilt around Matteo Ricci's own memory palace (Nanchang, 1596):
+a reception hall with four character pictures (武 要 利 好), then ten halls along
+his road from Macerata to Beijing, ending on 和平 (peace). Learn each character by
+hearing it, splitting it into parts, tracing it, and building words and sentences.
+Offline web app plus a StoryMap of the journey. **Plan (waiting for approval):
+[docs/PLAN.md](docs/PLAN.md).** The sections below describe the earlier prototype.
+
+---
+
 ## 🎯 Project Vision
 
 A bilingual (English/Chinese) memory palace application that synthesizes:
