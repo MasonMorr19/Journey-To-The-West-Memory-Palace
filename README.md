@@ -50,6 +50,8 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   [`dist/ricci-palace.html`](dist/ricci-palace.html) (scripts, data and any recorded clips inlined), for the
   phone or a shared link. CI fails if that copy is out of date, so the two can't drift. The layout adapts to
   phone screens (one column, writing square sized to the screen, touch drawing).
+- **Screen use:** on a desktop (1100 px and wider) the station card and the Write room spread into three
+  equal columns side by side, so there is little scrolling; on a phone they fold into one column.
 - **Text size:** body text 22.7 px (two points larger than before), Georgia throughout.
 - **Recorded voices:** on the PC run `make_audio.bat` or `make_audio.ps1` (needs internet once; installs gTTS and edge-tts).
   The default voice is **Google's** Chinese voice (`--voice google`, Taiwan Mandarin; `google-cn` for mainland),

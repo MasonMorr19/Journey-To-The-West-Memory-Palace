@@ -43,7 +43,7 @@
     if (!ch || !(ch === s.char || (D.chars[s.char].parts || []).includes(ch))) ch = s.char;
     const c = D.chars[ch], strokes = c.strokes.strokes, m = MODES[mode];
     const picks = [s.char, ...(D.chars[s.char].parts || []).filter(x => D.chars[x] && D.chars[x].strokes)];
-    el.innerHTML = `
+    el.innerHTML = `<div class="cols3"><div>
       <div class="wbar">
         <button id="wprev">◀</button>
         ${picks.map(x => `<button class="wpick ${x === ch ? "on" : ""}" data-c="${x}">${x}</button>`).join("")}
@@ -52,17 +52,19 @@
       </div>
       <h4 class="wh">STROKE ORDER · ${strokes.length} strokes <button id="whear">🔊</button></h4>
       <div class="order">${strokes.map((_, i) => `<div class="ofr">${frame(strokes, i + 1, 72)}<small>${i + 1}</small></div>`).join("")}</div>
+      </div><div>
       <div class="wmodes">${Object.entries(MODES).map(([k, v]) => `<button class="wm ${k === mode ? "on" : ""}" data-m="${k}"><b>${v.zh}</b> ${v.en}</button>`).join("")}</div>
       <div class="wpad">
         ${m.model ? `<div class="wmodel">${frame(strokes, strokes.length, 150)}<small>model</small></div>` : ""}
         <div id="wbox" class="wbox" style="width:${BOX()}px;height:${BOX()}px"></div>
+      </div></div><div>
         <div class="wside">
           <div id="wmsg" class="wmsg" aria-live="polite"></div>
           <button id="wagain">↺ Again</button>
           ${m.brush ? "" : '<button id="wshow">👁 Show me</button>'}
           <p class="note">${m.brush ? "Draw over the faint character with your finger or mouse." : "Draw each stroke in order, with your finger or mouse. A wrong stroke fades; after " + (m.hint === 1 ? "one miss" : m.hint + " misses") + " the next stroke flashes as a hint."}</p>
         </div>
-      </div>`;
+      </div></div>`;
     el.querySelectorAll(".wpick").forEach(b => b.onclick = () => { ch = b.dataset.c; W.draw(el, ctx); });
     el.querySelectorAll(".wm").forEach(b => b.onclick = () => { mode = b.dataset.m; W.draw(el, ctx); });
     el.querySelector("#wprev").onclick = () => { ch = null; ctx.step(-1); };
