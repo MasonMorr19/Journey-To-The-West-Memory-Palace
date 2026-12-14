@@ -15,6 +15,7 @@
     brush: {zh: "自由", py: "zìyóu", en: "Free brush", brush: true},
   };
   let ch = null, mode = "trace", quiz = null;
+  const BOX = () => Math.max(200, Math.min(300, (window.innerWidth || 1024) - 60));
 
   // stroke-order picture: strokes 1..k, the newest in red (hanzi-writer data: 1024 box, y up)
   function frame(strokes, k, size) {
@@ -54,7 +55,7 @@
       <div class="wmodes">${Object.entries(MODES).map(([k, v]) => `<button class="wm ${k === mode ? "on" : ""}" data-m="${k}"><b>${v.zh}</b> ${v.en}</button>`).join("")}</div>
       <div class="wpad">
         ${m.model ? `<div class="wmodel">${frame(strokes, strokes.length, 150)}<small>model</small></div>` : ""}
-        <div id="wbox" class="wbox"></div>
+        <div id="wbox" class="wbox" style="width:${BOX()}px;height:${BOX()}px"></div>
         <div class="wside">
           <div id="wmsg" class="wmsg" aria-live="polite"></div>
           <button id="wagain">↺ Again</button>
@@ -72,7 +73,7 @@
     const msg = el.querySelector("#wmsg");
     msg.textContent = `Stroke 1 of ${strokes.length}`;
     quiz = HanziWriter.create("wbox", ch, {
-      width: 300, height: 300, padding: 20, showOutline: m.outline, showCharacter: false,
+      width: BOX(), height: BOX(), padding: Math.round(BOX() / 15), showOutline: m.outline, showCharacter: false,
       strokeColor: "#1f1c18", outlineColor: "#efb7ae", highlightColor: "#d9a845", drawingColor: "#1f1c18",
       drawingWidth: 26, showHintAfterMisses: m.hint, charDataLoader: (x, done) => done(D.chars[x].strokes)
     });
@@ -90,7 +91,7 @@
 
   function brush(el, c) {
     const box = el.querySelector("#wbox");
-    box.innerHTML = `<canvas width="300" height="300" style="touch-action:none;display:block"></canvas>`;
+    box.innerHTML = `<canvas width="300" height="300" style="touch-action:none;display:block;width:${BOX()}px;height:${BOX()}px"></canvas>`;
     const cv = box.firstChild, cx = cv.getContext("2d");
     const paint = () => {
       cx.fillStyle = "#f3ead3"; cx.fillRect(0, 0, 300, 300);
