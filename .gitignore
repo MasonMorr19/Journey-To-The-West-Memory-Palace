@@ -21,3 +21,5 @@ dist/
 # Temporary files
 *.log
 *.tmp
+.cache/
+__pycache__/

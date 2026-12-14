@@ -1,0 +1,63 @@
+"""Download the open character data the palace is built from.
+
+Each file is pinned by version and sha256, so a changed upstream file stops
+the build loudly instead of slipping in. Files go to .cache/sources/ (not
+committed). Standard library only.
+
+    python tools/fetch_sources.py
+"""
+import hashlib
+import pathlib
+import sys
+import tarfile
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+CACHE = ROOT / ".cache" / "sources"
+
+SOURCES = [
+    # name, url, sha256, licence
+    ("makemeahanzi-dictionary.txt",
+     "https://raw.githubusercontent.com/skishore/makemeahanzi/master/dictionary.txt",
+     "744bb05d5b0742e9ee35c37791f94d56a173349b3367569e7ca11e510364d203",
+     "LGPL-3.0 (Make Me a Hanzi dictionary.txt)"),
+    ("hanzi-writer-data-2.0.1.tgz",
+     "https://registry.npmjs.org/hanzi-writer-data/-/hanzi-writer-data-2.0.1.tgz",
+     "72baf3d82b114e60d6e40ea05f24d2262a05cd39d544e2f322ba2fceb7beff15",
+     "Arphic Public License (stroke shapes from Arphic fonts via Make Me a Hanzi)"),
+    ("cedict-json-1.3.20251213.tgz",
+     "https://registry.npmjs.org/cedict-json/-/cedict-json-1.3.20251213.tgz",
+     "9a1857e4eb6f1cfd558eee6b31fe55bf850765b1fa7c5bc640af5b703b5f8949",
+     "CC BY-SA 4.0 (CC-CEDICT)"),
+]
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def fetch():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    for name, url, want, _lic in SOURCES:
+        path = CACHE / name
+        if not path.exists() or sha256(path) != want:
+            print(f"downloading {name}")
+            urllib.request.urlretrieve(url, path)
+        got = sha256(path)
+        if got != want:
+            sys.exit(f"FAIL {name}: sha256 {got} != pinned {want}. Upstream changed; "
+                     "check the new file and its licence, then update the pin.")
+        if name.endswith(".tgz"):
+            out = CACHE / name[:-4]
+            if not out.exists():
+                with tarfile.open(path) as t:
+                    t.extractall(out, filter="data")
+        print(f"ok {name}")
+
+
+if __name__ == "__main__":
+    fetch()
