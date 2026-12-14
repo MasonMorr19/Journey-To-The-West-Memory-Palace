@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>利瑪竇記憶宮殿 · Ricci Memory Palace</title>
+<style>
+:root{--paper:#f5eedc;--card:#fffaf0;--ink:#1f1c18;--soft:#6b6257;--seal:#b3261e;--jade:#2f7d62;--gold:#b8860b;--line:#d9cdb3;
+ --t1:#c0392b;--t2:#c77d0a;--t3:#1e8449;--t4:#2471a3;--t5:#7f8c8d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:20px/1.55 "Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","PMingLiU","Microsoft JhengHei","Songti TC",Georgia,serif}
+header{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.7rem 1rem;border-bottom:2px solid var(--line);background:var(--card)}
+header h1{font-size:1.35rem;margin:0 1rem 0 0}
+header h1 small{font-size:.8rem;color:var(--soft);font-weight:normal}
+button,select{font:inherit;font-size:1rem;padding:.35rem .8rem;border:1px solid var(--line);border-radius:.5rem;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--seal)}
+button.on{background:var(--seal);color:#fff;border-color:var(--seal)}
+.lanterns{margin-left:auto;font-size:1rem;color:var(--soft)}
+main{display:grid;grid-template-columns:minmax(260px,330px) 1fr;gap:1rem;padding:1rem;max-width:1300px;margin:auto}
+@media (max-width:820px){main{grid-template-columns:1fr}#road{max-height:40vh}}
+#road{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.6rem;overflow:auto;max-height:calc(100vh - 7rem)}
+.place{margin:.2rem 0 .6rem}
+.place h3{font-size:1rem;margin:.2rem 0;display:flex;justify-content:space-between;gap:.4rem}
+.place h3 .tier{font-size:.75rem;color:var(--soft);font-weight:normal}
+.walkhead{font-size:.9rem;color:var(--seal);border-top:1px dashed var(--line);margin-top:.6rem;padding-top:.4rem}
+.chips{display:flex;flex-wrap:wrap;gap:.3rem}
+.chip{min-width:2.4rem;padding:.1rem .35rem;font-size:1.35rem;line-height:1.6;text-align:center;border:1px solid var(--line);border-radius:.4rem;background:#fff;cursor:pointer;position:relative}
+.chip.lit{background:#fff4d6;border-color:var(--gold)}
+.chip.cur{outline:3px solid var(--seal)}
+.chip .ten{position:absolute;top:-.55rem;right:-.4rem;font-size:.7rem;color:#fff;background:var(--seal);border-radius:50%;width:1.1rem;height:1.1rem;line-height:1.1rem}
+#hall{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);gap:.3rem;margin:.3rem 0;padding:.4rem;border:3px double var(--ink);border-radius:.3rem;position:relative}
+#hall .chip{font-size:1.6rem}
+#hall .lbl{font-size:.7rem;color:var(--soft);text-align:center;align-self:center}
+#hall .door{grid-column:2;text-align:center;font-size:.75rem;color:var(--seal)}
+#card{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1.2rem 1.4rem}
+.top{display:flex;flex-wrap:wrap;gap:1.4rem;align-items:flex-start}
+#writer{width:260px;height:260px;background:#fff;border:2px solid var(--seal);border-radius:.3rem;flex:none}
+.facts{flex:1;min-width:260px}
+.where{color:var(--soft);font-size:1rem}
+.where b{color:var(--ink)}
+.reading{font-size:2.4rem;font-family:Georgia,serif;margin:.2rem 0}
+.gloss{font-size:1.4rem}
+.hook{display:inline-block;font-size:.95rem;padding:.1rem .6rem;border-radius:1rem;background:#efe6cf;margin-right:.4rem}
+.tenmark{display:inline-block;font-size:.95rem;padding:.1rem .6rem;border-radius:1rem;background:var(--seal);color:#fff}
+.picture{font-size:1.15rem;margin:1rem 0;padding:.8rem 1rem;border-left:5px solid var(--gold);background:#fffdf6}
+.section{margin-top:1rem}
+.section h4{margin:.2rem 0 .4rem;font-size:1rem;color:var(--soft);font-weight:normal;letter-spacing:.05em}
+.parts{display:flex;flex-wrap:wrap;gap:.6rem}
+.part{border:1px solid var(--line);border-radius:.5rem;padding:.3rem .6rem;background:#fff;cursor:pointer;text-align:center}
+.part big{display:block;font-size:2.2rem;line-height:1.2}
+.part small{font-size:.8rem;color:var(--soft)}
+.family{margin-top:.5rem;font-size:1rem}
+.family .chip{font-size:1.2rem}
+.word{font-size:2rem}
+.word .py{font-size:1.2rem;font-family:Georgia,serif;margin-left:.6rem}
+.word .en{font-size:1rem;color:var(--soft);display:block}
+.note{font-size:.95rem;color:var(--soft)}
+.verify{color:var(--gold);font-size:.95rem}
+.controls{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+footer{font-size:.8rem;color:var(--soft);text-align:center;padding:1rem}
+.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
+</style>
+</head>
+<body>
+<header>
+  <h1>利瑪竇記憶宮殿 <small>The Matteo Ricci Memory Palace</small></h1>
+  <button id="w0" class="on">All</button><button id="w1">Walk 1: Ricci's road</button><button id="w2">Walk 2: onward</button>
+  <span class="lanterns" id="lanterns"></span>
+</header>
+<main>
+  <nav id="road" aria-label="Palace road"></nav>
+  <section id="card" aria-live="polite"></section>
+</main>
+<footer>Strokes: hanzi-writer (MIT) with Make Me a Hanzi data (Arphic PL). Parts: Make Me a Hanzi (LGPL). Words: CC-CEDICT (CC BY-SA 4.0). Works offline.</footer>
+<script src="vendor/hanzi-writer.min.js"></script>
+<script src="data/ricci-data.js"></script>
+<script>
+"use strict";
+const D = window.RICCI_DATA;
+const ST = D.stations, PL = Object.fromEntries(D.places.map(p => [p.id, p]));
+const KEY = "ricci-progress-v1";
+let prog = {}; try { prog = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+prog.lit = prog.lit || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} };
+let cur = Math.min(prog.cur || 0, ST.length - 1), walk = 0, writer = null, autoTimer = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function tone(py) {
+  const m = {1:"āēīōūǖ",2:"áéíóúǘ",3:"ǎěǐǒǔǚ",4:"àèìòùǜ"};
+  for (const t in m) for (const ch of m[t]) if (py.includes(ch)) return +t;
+  return 5;
+}
+const toned = py => py.split(" ").map(s => `<span class="t${tone(s)}">${esc(s)}</span>`).join(" ");
+
+// Sound: the browser's own Chinese voice for now (recorded clips come in the Hear room PR)
+let zhVoice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices();
+  zhVoice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(text, rate) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = zhVoice ? zhVoice.lang : "zh-CN"; if (zhVoice) u.voice = zhVoice; u.rate = rate || 0.8;
+  speechSynthesis.speak(u);
+}
+
+function visible(i) { return walk === 0 || PL[ST[i].place].walk === walk; }
+
+function chip(i) {
+  const s = ST[i];
+  return `<span class="chip${prog.lit[s.n] ? " lit" : ""}${i === cur ? " cur" : ""}" data-i="${i}" title="${s.n}. ${esc(s.gloss)}">${s.char}${s.ten ? '<span class="ten">十</span>' : ""}</span>`;
+}
+
+function drawRoad() {
+  let h = "", lastWalk = 0;
+  const byPlace = {};
+  ST.forEach((s, i) => (byPlace[s.place] = byPlace[s.place] || []).push(i));
+  for (const p of D.places) {
+    if (!byPlace[p.id] || !byPlace[p.id].some(visible)) continue;
+    if (p.walk !== lastWalk) { h += `<div class="walkhead">${p.walk === 1 ? "Walk 1 · Ricci's road (1552-1610)" : "Walk 2 · our road onward (today)"}</div>`; lastWalk = p.walk; }
+    if (p.id === "hall") {
+      const ix = byPlace.hall; // SE NE NW SW centre; south at the bottom, door in the south wall
+      h += `<div class="place"><h3>${p.zh} ${esc(p.en)}</h3><div id="hall">
+        ${chip(ix[2])}<span class="lbl">north</span>${chip(ix[1])}
+        <span class="lbl">west</span>${chip(ix[4])}<span class="lbl">east</span>
+        ${chip(ix[3])}<span class="door">▲ door · turn right</span>${chip(ix[0])}</div></div>`;
+      continue;
+    }
+    h += `<div class="place"><h3><span>${p.zh} ${esc(p.en)}</span><span class="tier">${p.tier === "major" ? "major city" : p.tier === "minor" ? "minor city" : p.years}</span></h3><div class="chips">${byPlace[p.id].map(chip).join("")}</div></div>`;
+  }
+  $("road").innerHTML = h;
+  $("road").querySelectorAll(".chip").forEach(el => el.onclick = () => go(+el.dataset.i));
+  const lit = Object.keys(prog.lit).length;
+  $("lanterns").textContent = `🏮 ${lit} of ${ST.length} lanterns lit`;
+}
+
+function hookIcon(h) { return h.startsWith("看") ? "👁 看 sight" : h.startsWith("聽") ? "👂 聽 sound" : h.startsWith("手") ? "✋ 手 hand" : "🏛 " + h; }
+
+function drawCard() {
+  const s = ST[cur], p = PL[s.place], c = D.chars[s.char], w = D.words[s.word];
+  const parts = (c.parts || []).filter(x => D.chars[x]);
+  const etym = c.etym || {};
+  const kind = {pictographic:"picture of a thing", ideographic:"parts joined for meaning", pictophonetic:"meaning part + sound part"}[etym.type] || "";
+  const fam = parts.map(x => {
+    const others = (D.families[x] || []).filter(y => y !== s.char);
+    if (!others.length) return "";
+    return `<div class="family">${x} is also in: ${others.map(y => chip(ST.findIndex(t => t.char === y))).join(" ")}</div>`;
+  }).join("");
+  $("card").innerHTML = `
+  <div class="top">
+    <div id="writer" title="Click to watch the strokes"></div>
+    <div class="facts">
+      <div class="where">Station <b>${s.n}</b> of ${ST.length} · <b>${p.zh} ${esc(p.en)}</b> · ${esc(p.years)}</div>
+      <div class="reading">${toned(s.reading)}</div>
+      <div class="gloss">${esc(s.gloss)}</div>
+      <div style="margin-top:.5rem"><span class="hook">${hookIcon(s.hook)}</span>${s.ten ? '<span class="tenmark">十 Ricci\'s tenth-place mark</span>' : ""}</div>
+      <div class="controls">
+        <button id="hear">🔊 Hear</button><button id="strokes">✍ Watch strokes</button>
+        <button id="prev">◀</button><button id="next">▶</button><button id="auto">${autoTimer ? "⏸ Stop walk" : "🚶 Walk on"}</button>
+      </div>
+    </div>
+  </div>
+  <div class="picture">${esc(s.picture)}</div>
+  <div class="section"><h4>PARTS ${kind ? "· " + kind : ""}</h4>
+    <div class="parts">${parts.map(x => `<div class="part" data-ch="${x}"><big>${x}</big><small>${esc((D.chars[x].def || "").split(/[;,]/)[0])}</small></div>`).join("") || '<span class="note">a single picture, no smaller parts</span>'}</div>
+    ${etym.hint ? `<div class="note" style="margin-top:.4rem">${esc(etym.hint)}</div>` : ""}
+    ${c.note ? `<div class="note">📝 ${esc(c.note)}</div>` : ""}
+    ${fam}
+  </div>
+  <div class="section"><h4>WORD</h4>
+    <div class="word">${esc(s.word)}<span class="py">${toned(w.pinyin)}</span> <button id="hearw">🔊</button><span class="en">${esc(w.en)}${w.simplified !== s.word ? " · simplified " + esc(w.simplified) : ""}</span></div>
+  </div>
+  <div class="section note">Source: ${esc(s.source)} ${s.verify ? '<span class="verify">⚠️ still to verify</span>' : ""}<br>${esc(p.note)}</div>`;
+  writer = HanziWriter.create("writer", s.char, {
+    width: 260, height: 260, padding: 18, showOutline: true, strokeColor: "#1f1c18", outlineColor: "#f2c9c4",
+    radicalColor: "#b3261e", delayBetweenStrokes: 180, strokeAnimationSpeed: 1.2,
+    charDataLoader: (ch, done) => done(D.chars[ch].strokes)
+  });
+  drawGrid();
+  $("hear").onclick = () => say(s.char);
+  $("hearw").onclick = () => say(s.word);
+  $("strokes").onclick = $("writer").onclick = () => writer.animateCharacter();
+  $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
+  $("auto").onclick = toggleAuto;
+  $("card").querySelectorAll(".part").forEach(el => el.onclick = () => { say(el.dataset.ch); });
+  $("card").querySelectorAll(".family .chip").forEach(el => el.onclick = () => go(+el.dataset.i));
+}
+
+function drawGrid() { // 米字格: the red practice grid
+  const svg = document.querySelector("#writer svg"); if (!svg) return;
+  const ns = "http://www.w3.org/2000/svg", g = document.createElementNS(ns, "g");
+  [[0,130,260,130],[130,0,130,260],[0,0,260,260],[260,0,0,260]].forEach(([a,b,c,d]) => {
+    const l = document.createElementNS(ns, "line");
+    l.setAttribute("x1",a); l.setAttribute("y1",b); l.setAttribute("x2",c); l.setAttribute("y2",d);
+    l.setAttribute("stroke","#e8b4ae"); l.setAttribute("stroke-dasharray","6 6"); l.setAttribute("stroke-width","1");
+    g.appendChild(l);
+  });
+  svg.insertBefore(g, svg.firstChild);
+}
+
+function go(i) {
+  cur = i; prog.cur = i; prog.lit[ST[i].n] = 1; save();
+  drawRoad(); drawCard();
+  const el = document.querySelector("#road .cur"); if (el && el.scrollIntoView) el.scrollIntoView({block: "nearest"});
+}
+function step(d) {
+  let i = cur;
+  do { i = (i + d + ST.length) % ST.length; } while (!visible(i) && i !== cur);
+  go(i);
+}
+function toggleAuto() {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; drawCard(); return; }
+  const tick = () => { say(ST[cur].char); writer && writer.animateCharacter(); };
+  autoTimer = setInterval(() => { step(1); tick(); }, 6000);
+  drawCard(); tick();
+}
+function setWalk(w) {
+  walk = w; ["w0","w1","w2"].forEach((id, k) => $(id).classList.toggle("on", k === w));
+  if (!visible(cur)) step(1); else { drawRoad(); drawCard(); }
+}
+$("w0").onclick = () => setWalk(0); $("w1").onclick = () => setWalk(1); $("w2").onclick = () => setWalk(2);
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === " ") { e.preventDefault(); writer && writer.animateCharacter(); }
+});
+go(cur);
+</script>
+</body>
+</html>
