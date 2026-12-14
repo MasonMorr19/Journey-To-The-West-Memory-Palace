@@ -1,0 +1,7 @@
+{
+ "_about": "Hand corrections to Make Me a Hanzi data, each with a reason. The build applies them and the app shows the note.",
+ "麵": {"etymology": {"type": "pictophonetic", "semantic": "麥", "phonetic": "面", "hint": "wheat 麥 gives the meaning, 面 miàn gives the sound"},
+        "definition": "noodles; flour",
+        "note": "Make Me a Hanzi lists 面 as meaning and 麥 as sound (copied from simplified 面). Shuowen: 麵 從麥丏聲 / modern form 麥 + 面. Corrected 2026-12-14."},
+ "武": {"note": "Make Me a Hanzi splits 武 as 弋 + 止. The traditional reading (Zuozhuan, Shuowen) is 戈 spear + 止 stop: 止戈為武. Oracle-bone forms suggest 止 was a foot: marching with a weapon. The peace reading is our memory picture."}
+}

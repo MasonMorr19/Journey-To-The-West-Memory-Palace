@@ -19,6 +19,26 @@ the sections below describe that prototype.
 
 ---
 
+## 🧱 How the data is built (Ricci palace)
+
+One source of truth: [`data/palace.json`](data/palace.json) holds the 79 stations
+(Reception Hall, road from Italy, 20 cities x 3 hooks, closing bridge): character,
+reading, word, memory picture, source, and a ⚠️ flag for facts still to verify.
+Corrections to the open data live in [`data/overrides.json`](data/overrides.json).
+
+```bash
+python tools/fetch_sources.py    # pinned downloads, sha256 checked, into .cache/
+python tools/build_data.py       # writes web/data/ricci-data.js (strokes, parts, words)
+python tools/check.py            # invariants: 10+10 cities, 60 loci, strokes, readings, ends on 和平
+python -m unittest discover -s tests
+```
+
+Standard library Python only. The build gives the same bytes every time, and
+GitHub Actions (`health`) runs all four steps on every PR.
+Data licences (Arphic PL, LGPL 3, CC BY-SA 4.0): [`LICENSES/`](LICENSES/README.md).
+
+---
+
 ## 🎯 Project Vision
 
 A bilingual (English/Chinese) memory palace application that synthesizes:

@@ -1,0 +1,23 @@
+name: health
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch pinned sources (sha256 checked)
+        run: python tools/fetch_sources.py
+      - name: Generated data is up to date
+        run: python tools/build_data.py --check
+      - name: Palace invariants
+        run: |
+          python tools/check.py --summary >> "$GITHUB_STEP_SUMMARY"
+          python tools/check.py
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
