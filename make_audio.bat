@@ -6,6 +6,7 @@ set PY=python
 where py >nul 2>&1 && set PY=py
 %PY% -m pip install --quiet gTTS edge-tts
 %PY% tools\make_audio.py %*
+%PY% tools\build_single.py
 echo.
-echo Finished. Open web\index.html and press any speaker button.
+echo Finished. Open run_palace.bat and press any speaker button.
 pause

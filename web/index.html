@@ -96,6 +96,8 @@ footer{font-size:.8rem;color:var(--soft);text-align:center;padding:1rem}
 .bigch{font-size:5rem;line-height:1}
 .voicepick{font-size:.9rem}
 select option{background:#2b1b14;color:#f1ead9}
+#novoice{position:fixed;left:50%;bottom:1rem;transform:translate(-50%,200%);max-width:min(40rem,92vw);padding:.8rem 1rem;border-radius:.6rem;background:#5a1f19;color:#fff;border:1px solid var(--seal);font-size:1rem;transition:transform .3s;z-index:9}
+#novoice.show{transform:translate(-50%,0)}
 .wbar{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
 .wpick{font-size:1.6rem;min-width:3rem;line-height:1.3}
 .wh{margin:1rem 0 .4rem;font-size:1rem;color:var(--soft);font-weight:normal;letter-spacing:.05em}
@@ -157,6 +159,13 @@ function pickVoice() {
   zhVoice = vs.find(v => /zh[-_]TW/i.test(v.lang)) || vs.find(v => /zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang)) || null;
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// Shown when there is nothing to play: no recorded clip and no Chinese voice in this browser
+function noVoice() {
+  let t = document.getElementById("novoice");
+  if (!t) { t = document.createElement("div"); t.id = "novoice"; document.body.appendChild(t); }
+  t.innerHTML = "🔇 No sound yet: this browser has no Chinese voice and no clips are recorded.<br>On the PC run <b>make_audio.bat</b> (Google's Chinese voice, about two minutes), then reopen.";
+  t.className = "show"; clearTimeout(t._h); t._h = setTimeout(() => t.className = "", 6000);
+}
 // Recorded clips first (tools/make_audio.py on the PC), then the browser's own voice
 const AUD = window.RICCI_AUDIO || {};
 let voiceKey = prog.voice && AUD[prog.voice] ? prog.voice : (AUD.google ? "google" : Object.keys(AUD)[0] || "browser");
@@ -168,7 +177,8 @@ function say(text, rate) {
     player = new Audio(clip); player.playbackRate = rate && rate < 0.7 ? 0.7 : 1;
     player.play().catch(() => {}); return;
   }
-  if (!("speechSynthesis" in window)) return;
+  if ("speechSynthesis" in window && !zhVoice) pickVoice();
+  if (!("speechSynthesis" in window) || !zhVoice) { noVoice(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = zhVoice ? zhVoice.lang : "zh-CN"; if (zhVoice) u.voice = zhVoice; u.rate = rate || 0.8;

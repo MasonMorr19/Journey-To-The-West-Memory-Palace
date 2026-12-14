@@ -21,7 +21,8 @@ the sections below describe that prototype.
 
 ## 🏛 Open the palace (offline)
 
-Double-click [`web/index.html`](web/index.html), or open it in any browser. No install,
+Double-click **`run_palace.bat`** (or right-click **`run_palace.ps1`** → Run with PowerShell). Both open the same
+[`web/index.html`](web/index.html) that the phone copy is built from. No install,
 no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
 
 - **Left:** the road. The Reception Hall is drawn as Ricci's room (door in the south wall,
@@ -50,7 +51,7 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   phone or a shared link. CI fails if that copy is out of date, so the two can't drift. The layout adapts to
   phone screens (one column, writing square sized to the screen, touch drawing).
 - **Text size:** body text 22.7 px (two points larger than before), Georgia throughout.
-- **Recorded voices:** on the PC run `make_audio.bat` (needs internet once; installs gTTS and edge-tts).
+- **Recorded voices:** on the PC run `make_audio.bat` or `make_audio.ps1` (needs internet once; installs gTTS and edge-tts).
   The default voice is **Google's** Chinese voice (`--voice google`, Taiwan Mandarin; `google-cn` for mainland),
   which is reliable for pronunciation; Microsoft voices are optional extras.
   It records all 79 characters and 79 words into `web/audio/` and lists them in
@@ -58,7 +59,8 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   (`--voice yunxi` male, `--voice hsiaochen` Taiwan, `--voice all`). After recording, run
   `python tools/build_single.py` so the phone copy carries the clips too. Characters with two readings
   are spoken through a same-sound character (樂 as 岳 yuè) so the voice says the palace reading.
-  Until then the app uses the browser's own Chinese voice.
+  Until then the app uses the browser's own Chinese voice; if the browser has none (Brave, some Windows
+  setups), a red note at the bottom says so instead of staying silent.
 - Browser check: `node tests/smoke.js` (Playwright) walks all 79 stations, hears, writes a stroke and saves
   screenshots; `node tests/smoke.js OUT dist/ricci-palace.html` tests the phone copy and
   `node tests/smoke.js OUT web/index.html phone` tests at iPhone size with touch.
