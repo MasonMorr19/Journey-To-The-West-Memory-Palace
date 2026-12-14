@@ -1,0 +1,11 @@
+# Keep generated files byte-identical on Windows and Linux (md5 checks after copying to the PC)
+*.html text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.mp3 binary
+*.png binary
+*.epub binary
