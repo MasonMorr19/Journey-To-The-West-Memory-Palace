@@ -1,0 +1,72 @@
+// 讀 Read room: one short reading for each place on the road, told as our own journey.
+// Old way: 朗讀 lǎngdú, read aloud. Read it first by yourself, then check:
+// show the pinyin, hear it, show the meaning. Tap any word to hear it alone.
+// Gold characters are palace stations; a full lantern means you have visited it.
+"use strict";
+(function () {
+  const D = window.RICCI_DATA, ST = D.stations;
+  const R = window.RicciRead = {};
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  let show = "none", only = false; // show: none | py | all
+  const byChar = Object.fromEntries(ST.map((s, i) => [s.char, i]));
+
+  function ready(r, lit) {
+    return r.tokens.every(t => t.punct || t.heads.every(c => lit[ST[byChar[c]].n]));
+  }
+
+  function card(r, ctx) {
+    const lit = ctx.prog().lit, p = D.places.find(x => x.id === r.place);
+    const read = (ctx.prog().read || {})[r.place] || 0;
+    // punctuation rides on the word before it, so a line never starts with "，"
+    const parts = [];
+    r.tokens.forEach((t, k) => {
+      if (t.punct) { if (parts.length) parts[parts.length - 1].p += t.w; return; }
+      const chars = [...t.w].map(c => byChar[c] === undefined ? c
+        : `<span class="rh${lit[ST[byChar[c]].n] ? " lit" : ""}" data-i="${byChar[c]}">${c}</span>`).join("");
+      parts.push({k, chars, py: t.py, p: ""});
+    });
+    const words = parts.map(x => `<span class="rw" data-k="${x.k}"><span class="rz">${x.chars}<span class="rp">${x.p}</span></span><span class="rpy">${ctx.toned(x.py)}</span></span>`).join("");
+    return `<article class="rcard${ready(r, lit) ? " ready" : ""}${p.id === ST[ctx.cur()].place ? " here" : ""}" data-place="${r.place}">
+      <div class="rwhere">${esc(p.zh)} ${esc(p.en)}${ready(r, lit) ? ' <span class="rready">🏮 all its stations lit</span>' : ""}${read ? ` <span class="spoke">📖 ${read}</span>` : ""}</div>
+      <div class="rline">${words}</div>
+      <div class="ren">${esc(r.en)}</div>
+      <div class="rgloss hint"></div>
+      <div class="rctl"><button class="rshow">拼 Pinyin</button><button class="rmean">意 Meaning</button><button class="rdone">✓ I read it aloud</button></div>
+      ${r.note ? `<div class="note">📜 ${esc(r.note)} <i>(${esc(r.source)})</i></div>` : ""}
+      ${r.native_check ? "" : '<div class="verify">⚠️ our own sentence: a native speaker check is welcome</div>'}
+    </article>`;
+  }
+
+  R.draw = function (el, ctx) {
+    const lit = ctx.prog().lit;
+    const list = (D.readings || []).filter(r => ctx.visible(r.place) && (!only || ready(r, lit)));
+    const nReady = (D.readings || []).filter(r => ready(r, lit)).length;
+    el.innerHTML = `<div class="speakhead"><b>讀 Read aloud</b> <span class="hint">朗讀 lǎngdú: read each line aloud by yourself first, then check it. Tap a word to hear it alone; tap a gold character to visit its station.</span>
+      <span class="wbar"><button id="rnone" class="${show === "none" ? "on" : ""}">Characters only</button><button id="rpy" class="${show === "py" ? "on" : ""}">+ Pinyin</button><button id="rall" class="${show === "all" ? "on" : ""}">+ Meaning</button>
+      <button id="ronly" class="${only ? "on" : ""}">🏮 Ready only (${nReady})</button></span></div>
+      <div class="rgrid show-${show}">${list.map(r => card(r, ctx)).join("") || '<p class="hint">No reading is ready yet: light the lanterns of a place first (walk its stations).</p>'}</div>`;
+    const redraw = () => R.draw(el, ctx);
+    el.querySelector("#rnone").onclick = () => { show = "none"; redraw(); };
+    el.querySelector("#rpy").onclick = () => { show = "py"; redraw(); };
+    el.querySelector("#rall").onclick = () => { show = "all"; redraw(); };
+    el.querySelector("#ronly").onclick = () => { only = !only; redraw(); };
+    el.querySelectorAll(".rcard").forEach(c => {
+      const r = D.readings.find(x => x.place === c.dataset.place);
+      const tools = document.createElement("div");
+      tools.className = "rtools";
+      tools.appendChild(window.RicciSpeak.recorder(r.zh, ctx));
+      c.querySelector(".rctl").after(tools);
+      c.querySelector(".rshow").onclick = () => c.classList.toggle("py");
+      c.querySelector(".rmean").onclick = () => c.classList.toggle("mean");
+      c.querySelector(".rdone").onclick = e => { ctx.readIt(r.place); e.target.textContent = "✓ 好 Well read"; };
+      c.querySelectorAll(".rw").forEach(w => w.onclick = ev => {
+        const t = r.tokens[+w.dataset.k];
+        if (ev.target.classList.contains("rh")) { ctx.go(+ev.target.dataset.i); return; }
+        ctx.say(t.w);
+        c.querySelector(".rgloss").innerHTML = `<b>${esc(t.w)}</b> ${ctx.toned(t.py)} · ${esc(t.en)}`;
+      });
+    });
+    const here = el.querySelector(".rcard.here");
+    if (here && here.scrollIntoView && ctx.scroll) here.scrollIntoView({block: "nearest"});
+  };
+})();

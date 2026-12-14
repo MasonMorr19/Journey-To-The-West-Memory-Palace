@@ -19,6 +19,27 @@ class Pinyin(unittest.TestCase):
         self.assertEqual(build_data.pinyin_marks("he2 ping2"), "hé píng")
 
 
+class Readings(unittest.TestCase):
+    ced = {"和": [{"pinyin": "He2", "english": ["surname He"], "traditional": "和"},
+                  {"pinyin": "he2", "english": ["and"], "traditional": "和"},
+                  {"pinyin": "huo4", "english": ["to mix"], "traditional": "和"}],
+           "羅馬": [{"pinyin": "Luo2 ma3", "english": ["Rome"], "traditional": "羅馬"}]}
+
+    def test_two_readings_must_choose(self):
+        with self.assertRaises(SystemExit):
+            build_data.resolve("和", self.ced)
+        self.assertEqual(build_data.resolve("和|he2", self.ced)["py"], "hé")
+
+    def test_missing_word_fails_unless_glossed(self):
+        with self.assertRaises(SystemExit):
+            build_data.resolve("果阿", self.ced)
+        self.assertEqual(build_data.resolve("果阿|Guo3a1|Goa", self.ced)["py"], "Guǒ ā")
+
+    def test_proper_noun_and_punctuation(self):
+        self.assertEqual(build_data.resolve("羅馬", self.ced)["py"], "Luó mǎ")
+        self.assertTrue(build_data.resolve("，", self.ced)["punct"])
+
+
 class Palace(unittest.TestCase):
     def setUp(self):
         self.p = json.loads((ROOT / "data" / "palace.json").read_text(encoding="utf-8"))

@@ -116,6 +116,42 @@ select option{background:#2b1b14;color:#f1ead9}
 .wmodel small{display:block;color:var(--soft);font-size:.8rem}
 .wside{flex:1;min-width:220px;display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
 .wmsg{font-size:1.3rem;min-height:2rem}
+/* 讀 Read and 說 Speak rooms */
+.speakhead{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1rem}
+.speakhead b{font-size:1.3rem}
+.speakhead .hint{flex:1;min-width:16rem;font-size:1rem}
+.scol{background:var(--tile);border:1px solid var(--line);border-radius:.6rem;padding:.8rem 1rem}
+.scol h4{margin:0 0 .4rem;font-size:.9rem;color:var(--soft);font-weight:normal;letter-spacing:.05em}
+.sbig{font-size:5rem;line-height:1.15}
+.sbig.sw{font-size:3.6rem}
+.sline{font-size:2.2rem;line-height:1.5}
+.reading.small{font-size:1.2rem}
+.rec{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.8rem}
+.rec .live{background:var(--seal);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.r-msg{width:100%;font-size:.95rem;color:var(--soft);min-height:1.2rem}
+.spoke{display:inline-block;font-size:.85rem;padding:0 .5rem;border-radius:1rem;background:var(--ok);margin-top:.3rem}
+.rgrid{display:grid;gap:1rem;align-items:start}
+@media (min-width:1100px){.rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rcard{background:var(--tile);border:1px solid var(--line);border-radius:.6rem;padding:.8rem 1rem}
+.rcard.here{border-color:var(--seal)}
+.rcard.ready{box-shadow:inset 4px 0 0 var(--gold)}
+.rwhere{font-size:.95rem;color:var(--soft)}
+.rready{color:var(--gold)}
+.rline{font-size:2.1rem;line-height:1.3;margin:.4rem 0;display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:.12em;row-gap:.3rem}
+.rw{display:inline-flex;flex-direction:column;align-items:flex-start;cursor:pointer;border-radius:.3rem;padding:0 .05em}
+.rw:hover{background:var(--tile2)}
+.rpy{font-size:.95rem;line-height:1.2;display:none;white-space:nowrap}
+.rh{color:var(--gold);border-bottom:2px dashed var(--gold)}
+.rh.lit{border-bottom-style:solid}
+.rz{white-space:nowrap}
+.rp{display:inline}
+.ren{display:none;font-size:1.05rem;color:var(--soft)}
+.show-py .rpy,.show-all .rpy,.rcard.py .rpy{display:block}
+.show-all .ren,.rcard.mean .ren{display:block}
+.rgloss{font-size:1rem;min-height:1.2rem}
+.rctl{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.rctl button,.rec button{font-size:.9rem}
 .t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
 </style>
 </head>
@@ -123,7 +159,7 @@ select option{background:#2b1b14;color:#f1ead9}
 <header>
   <h1>利瑪竇記憶宮殿 <small>The Matteo Ricci Memory Palace</small></h1>
   <button id="w0" class="on">All</button><button id="w1">Walk 1: Ricci's road</button><button id="w2">Walk 2: onward</button>
-  <span style="width:1rem"></span><button id="mWalk" class="on">🏛 Walk</button><button id="mHear">👂 Hear</button><button id="mWrite">✍ Write</button>
+  <span style="width:1rem"></span><button id="mWalk" class="on">🏛 Walk</button><button id="mHear">👂 Hear</button><button id="mWrite">✍ Write</button><button id="mSpeak">🗣 Speak</button><button id="mRead">📖 Read</button>
   <select id="voice" class="voicepick" title="Voice"></select>
   <span class="lanterns" id="lanterns"></span>
 </header>
@@ -137,6 +173,8 @@ select option{background:#2b1b14;color:#f1ead9}
 <script src="data/audio-index.js"></script>
 <script src="hear.js"></script>
 <script src="write.js"></script>
+<script src="speak.js"></script>
+<script src="read.js"></script>
 <script>
 "use strict";
 const D = window.RICCI_DATA;
@@ -167,29 +205,34 @@ if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged 
 function noVoice() {
   let t = document.getElementById("novoice");
   if (!t) { t = document.createElement("div"); t.id = "novoice"; document.body.appendChild(t); }
-  t.innerHTML = "🔇 No sound yet: this browser has no Chinese voice and no clips are recorded.<br>On the PC run <b>make_audio.bat</b> (Google's Chinese voice, about two minutes), then reopen.";
+  t.innerHTML = "🔇 No clip for this one yet, and this browser has no Chinese voice.<br>On the PC run <b>make_audio.bat</b> (Google's Chinese voice records only the missing clips), then reopen.";
   t.className = "show"; clearTimeout(t._h); t._h = setTimeout(() => t.className = "", 6000);
 }
 // Recorded clips first (tools/make_audio.py on the PC), then the browser's own voice
 const AUD = window.RICCI_AUDIO || {};
 let voiceKey = prog.voice && AUD[prog.voice] ? prog.voice : (AUD.google ? "google" : Object.keys(AUD)[0] || "browser");
 let player = null;
-function say(text, rate) {
-  const clip = AUD[voiceKey] && AUD[voiceKey][text];
-  if (clip) {
-    if (player) player.pause();
-    player = new Audio(clip); player.playbackRate = rate && rate < 0.7 ? 0.7 : 1;
-    player.play().catch(() => speak(text, rate)); return;
-  }
-  speak(text, rate);
+function say(text, rate) { // resolves when the sound has finished
+  return new Promise(done => {
+    const clip = AUD[voiceKey] && AUD[voiceKey][text];
+    if (clip) {
+      if (player) player.pause();
+      player = new Audio(clip); player.playbackRate = rate && rate < 0.7 ? 0.7 : 1;
+      player.onended = done; player.onerror = done;
+      player.play().catch(() => speak(text, rate, done)); return;
+    }
+    speak(text, rate, done);
+  });
 }
 // The browser's own Chinese voice: used when there is no clip, or a clip will not play
-function speak(text, rate) {
+function speak(text, rate, done) {
+  done = done || (() => {});
   if ("speechSynthesis" in window && !zhVoice) pickVoice();
-  if (!("speechSynthesis" in window) || !zhVoice) { noVoice(); return; }
+  if (!("speechSynthesis" in window) || !zhVoice) { noVoice(); done(); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = zhVoice ? zhVoice.lang : "zh-CN"; if (zhVoice) u.voice = zhVoice; u.rate = rate || 0.8;
+  u.onend = done; u.onerror = done;
   speechSynthesis.speak(u);
 }
 
@@ -221,7 +264,8 @@ function drawRoad() {
   $("road").querySelectorAll(".chip").forEach(el => el.onclick = () => go(+el.dataset.i));
   const lit = Object.keys(prog.lit).length;
   const wr = Object.keys(prog.written || {}).length;
-  $("lanterns").textContent = `🏮 ${lit} of ${ST.length} lanterns lit` + (wr ? ` · 🖌 ${wr} written` : "");
+  const sp = Object.keys(prog.spoke || {}).length, rd = Object.keys(prog.read || {}).length;
+  $("lanterns").textContent = `🏮 ${lit} of ${ST.length} lanterns lit` + (wr ? ` · 🖌 ${wr} written` : "") + (sp ? ` · 🗣 ${sp} spoken` : "") + (rd ? ` · 📖 ${rd} read` : "");
 }
 
 function hookIcon(h) { return h.startsWith("看") ? "👁 看 sight" : h.startsWith("聽") ? "👂 聽 sound" : h.startsWith("手") ? "✋ 手 hand" : "🏛 " + h; }
@@ -297,15 +341,26 @@ let view = "walk";
 const fit = (max, margin) => Math.max(180, Math.min(max, (window.innerWidth || 1024) - margin));
 const CARD = fit(260, 70);
 function setView(v) {
-  view = v; ["Walk","Hear","Write"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
+  view = v; ["Walk","Hear","Write","Speak","Read"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
   if (v === "hear") RicciHear.draw($("card"), say, i => { setView("walk"); go(i); });
   else if (v === "write") RicciWrite.draw($("card"), WCTX);
+  else if (v === "speak") RicciSpeak.draw($("card"), SCTX);
+  else if (v === "read") { RicciRead.draw($("card"), SCTX); SCTX.scroll = false; }
   else drawCard();
 }
 const WCTX = {
   cur: () => cur, say, step: d => step(d),
   wrote: (ch, mode, slips) => { prog.written = prog.written || {}; const lv = {trace: 1, copy: 2, memory: 3}[mode] || 0; if (lv > (prog.written[ch] || 0)) prog.written[ch] = lv; save(); drawRoad(); }
 };
+// shared by the Speak and Read rooms
+const SCTX = {
+  cur: () => cur, say, toned, prog: () => prog, step: d => step(d), scroll: true,
+  visible: place => walk === 0 || PL[place].walk === walk,
+  go: i => { view = "walk"; go(i); setView("walk"); },
+  spoke: (text, close) => { if (!close) return; prog.spoke = prog.spoke || {}; prog.spoke[text] = (prog.spoke[text] || 0) + 1; save(); drawRoad(); },
+  readIt: place => { prog.read = prog.read || {}; prog.read[place] = (prog.read[place] || 0) + 1; save(); drawRoad(); }
+};
+$("mSpeak").onclick = () => setView("speak"); $("mRead").onclick = () => { SCTX.scroll = true; setView("read"); };
 $("mWalk").onclick = () => setView("walk"); $("mHear").onclick = () => setView("hear"); $("mWrite").onclick = () => setView("write");
 (function voices() {
   const keys = Object.keys(AUD), names = {google: "Google (Taiwan Mandarin)", "google-cn": "Google (Mandarin)", xiaoxiao: "Xiaoxiao (Mandarin)", yunxi: "Yunxi (Mandarin, male)", hsiaochen: "HsiaoChen (Taiwan)"};
@@ -315,7 +370,12 @@ $("mWalk").onclick = () => setView("walk"); $("mHear").onclick = () => setView("
 })();
 function go(i) {
   cur = i; prog.cur = i; prog.lit[ST[i].n] = 1; save();
-  drawRoad(); if (view === "write") RicciWrite.draw($("card"), WCTX); else if (view === "walk") drawCard(); else setView("walk");
+  drawRoad();
+  if (view === "write") RicciWrite.draw($("card"), WCTX);
+  else if (view === "walk") drawCard();
+  else if (view === "speak") RicciSpeak.draw($("card"), SCTX);
+  else if (view === "read") { SCTX.scroll = true; RicciRead.draw($("card"), SCTX); SCTX.scroll = false; }
+  else setView("walk");
   const el = document.querySelector("#road .cur"); if (el && el.scrollIntoView) el.scrollIntoView({block: "nearest"});
 }
 function step(d) {
@@ -331,7 +391,7 @@ function toggleAuto() {
 }
 function setWalk(w) {
   walk = w; ["w0","w1","w2"].forEach((id, k) => $(id).classList.toggle("on", k === w));
-  if (!visible(cur)) step(1); else { drawRoad(); drawCard(); }
+  if (!visible(cur)) step(1); else { drawRoad(); setView(view); }
 }
 $("w0").onclick = () => setWalk(0); $("w1").onclick = () => setWalk(1); $("w2").onclick = () => setWalk(2);
 document.addEventListener("keydown", e => {
