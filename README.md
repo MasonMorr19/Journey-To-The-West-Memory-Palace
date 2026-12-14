@@ -19,6 +19,24 @@ the sections below describe that prototype.
 
 ---
 
+## 🏛 Open the palace (offline)
+
+Double-click [`web/index.html`](web/index.html), or open it in any browser. No install,
+no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
+
+- **Left:** the road. The Reception Hall is drawn as Ricci's room (door in the south wall,
+  turn right: 武 south-east, 要 north-east, 利 north-west, 好 south-west, our 和 in the middle),
+  then each city with its three hooks (看 sight, 聽 sound, 手 hand). A red 十 marks every tenth place.
+- **Right:** the station. Click the character (or press Space) to watch its strokes on a
+  米字格 grid; 🔊 says it with your browser's Chinese voice (recorded clips come later);
+  parts show what each piece means and which other palace characters share it; the word shows
+  how the character joins another.
+- ◀ ▶ keys walk the palace; **Walk on** walks by itself. Each station you visit lights a 🏮 lantern
+  (saved in this browser only).
+- Browser check: `node tests/smoke.js` (Playwright) walks all 79 stations and saves screenshots.
+
+---
+
 ## 🧱 How the data is built (Ricci palace)
 
 One source of truth: [`data/palace.json`](data/palace.json) holds the 79 stations
