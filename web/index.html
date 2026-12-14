@@ -175,8 +175,12 @@ function say(text, rate) {
   if (clip) {
     if (player) player.pause();
     player = new Audio(clip); player.playbackRate = rate && rate < 0.7 ? 0.7 : 1;
-    player.play().catch(() => {}); return;
+    player.play().catch(() => speak(text, rate)); return;
   }
+  speak(text, rate);
+}
+// The browser's own Chinese voice: used when there is no clip, or a clip will not play
+function speak(text, rate) {
   if ("speechSynthesis" in window && !zhVoice) pickVoice();
   if (!("speechSynthesis" in window) || !zhVoice) { noVoice(); return; }
   speechSynthesis.cancel();
