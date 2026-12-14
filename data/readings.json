@@ -1,0 +1,31 @@
+{
+  "about": "One short reading for each place on the road, told as our own journey. Written for this palace (not copied from a book). Words are split by spaces; a word with two readings is written word|pinyin (no spaces, e.g. 運河|yun4he2), and a word missing from CC-CEDICT is written word|pinyin|English. native_check stays false until a native speaker has read the sentence.",
+  "readings": [
+    {"place": "hall", "zh": "我們 走進 客堂 ， 向|xiang4 右 轉|zhuan3 。", "en": "We step into the reception hall and turn right.", "note": "Ricci's own rule for his memory hall (Xiguo jifa, 1596): enter, then turn right.", "source": "Spence 1984, ch. 1", "native_check": false},
+    {"place": "macerata", "zh": "我們 的|de5 生日 ， 家人 和|he2 老師 都|dou1 在 。", "en": "On our birthday, our family and our teacher are all there.", "note": "Ricci was born in Macerata in 1552 and first studied there with the Jesuits.", "source": "Spence 1984", "native_check": false},
+    {"place": "rome", "zh": "在 羅馬 ， 我們 學 天文 ， 看|kan4 星星 。", "en": "In Rome we study astronomy and look at the stars.", "note": "Ricci studied mathematics and astronomy at the Roman College under Clavius.", "source": "Spence 1984", "native_check": false},
+    {"place": "lisbon", "zh": "在 里斯本 ， 我們 上|shang4 船 。 海 上|shang4 風 很 大|da4 。", "en": "In Lisbon we board the ship. The wind on the sea is strong.", "note": "Ricci sailed from Lisbon for India in 1578.", "source": "Spence 1984", "native_check": false},
+    {"place": "goa", "zh": "在 果阿|Guo3a1|Goa ， 我們 每天 看|kan4 日出 。", "en": "In Goa we watch the sunrise every day.", "source": "our own", "native_check": false},
+    {"place": "macau", "zh": "在 澳門 ， 我們 開始 學 中文 ， 一 個|ge4 字 一 個|ge4 字 地|de5 學 。", "en": "In Macau we begin to learn Chinese, one character at a time.", "note": "Ricci reached Macau in 1582 and began learning Chinese there.", "source": "Spence 1984", "native_check": false},
+    {"place": "zhaoqing", "zh": "在 肇慶 ， 我們 用 墨水 畫 了|le5 一 張 世界 地圖 。", "en": "In Zhaoqing we drew a map of the world in ink.", "note": "Ricci's first Chinese world map was made around 1584.", "source": "Spence 1984", "native_check": false},
+    {"place": "guangzhou", "zh": "我們 在 花園 裡 喝茶 。", "en": "We drink tea in the garden.", "source": "our own", "native_check": false},
+    {"place": "shaoguan", "zh": "韶州|Shao2zhou1|Shaozhou 的|de5 山 很 高 ， 天 冷 了|le5 ， 我們 多 穿 衣服 。", "en": "The mountains of Shaozhou are high; it has turned cold, so we put on more clothes.", "source": "our own", "native_check": false},
+    {"place": "nanxiong", "zh": "我們 走 山路 ， 路 上|shang4 有 梅花 和|he2 石頭 。", "en": "We walk the mountain road; along it are plum blossoms and stones.", "source": "our own", "native_check": false},
+    {"place": "ganzhou", "zh": "贛州 的|de5 城牆 很 老 ， 下面 是 流水 。", "en": "The city wall of Ganzhou is old, and below it runs water.", "source": "our own", "native_check": false},
+    {"place": "nanchang", "zh": "在 南昌 ， 我們 交 了|le5 很 多 朋友 。", "en": "In Nanchang we made many friends.", "note": "Ricci wrote On Friendship (交友論) at the end of 1595 and gave it to a prince of the Ming house living in Nanchang.", "source": "Spence 1984", "native_check": false},
+    {"place": "jiujiang", "zh": "九江 在 長江 邊|bian1 ， 天上 有 白雲 。", "en": "Jiujiang is by the Yangtze, and there are white clouds in the sky.", "source": "our own", "native_check": false},
+    {"place": "nanjing", "zh": "南京 是 南方 的|de5 大城市 。", "en": "Nanjing is a great city of the south.", "source": "our own", "native_check": false},
+    {"place": "linqing", "zh": "我們 坐 船 走 運河 ， 在 臨清 等 了|le5 很 久 。", "en": "We take a boat along the canal and wait a long time at Linqing.", "note": "Ricci's party was iced in at the river port of Linqing for several weeks.", "source": "Spence 1984", "native_check": false},
+    {"place": "tianjin", "zh": "在 天津 ， 我們 吃 包子 ， 說|shuo1 笑話 。", "en": "In Tianjin we eat steamed buns and tell jokes.", "source": "our own", "native_check": false},
+    {"place": "tongzhou", "zh": "在 通州 ， 我們 看見 運河|yun4he2 邊|bian1 的|de5 寶塔 。", "en": "In Tongzhou we see the pagoda by the canal.", "source": "our own", "native_check": false},
+    {"place": "beijing", "zh": "我們 平安 到 了|le5 北京 ， 帶 著|zhe5 自鳴鐘 。", "en": "We reach Beijing safely, bringing chiming clocks.", "note": "Ricci reached Beijing in 1601 with clocks as gifts for the Wanli emperor.", "source": "Spence 1984", "native_check": false},
+    {"place": "xian", "zh": "我們 從 西安 出發 ， 先 吃 一 碗 麵條 。", "en": "We set off from Xi'an, but first we eat a bowl of noodles.", "source": "our own", "native_check": false},
+    {"place": "chengdu", "zh": "成都 的|de5 熊貓 喜歡 吃 竹子 。", "en": "Chengdu's pandas like to eat bamboo.", "source": "our own", "native_check": false},
+    {"place": "chongqing", "zh": "重慶 的|de5 霧 很 多 ， 火鍋 很 辣 。", "en": "Chongqing has a lot of fog, and the hotpot is very spicy.", "source": "our own", "native_check": false},
+    {"place": "wuhan", "zh": "在 武漢 ， 我們 上|shang4 黃鶴樓 看|kan4 長江 。", "en": "In Wuhan we climb the Yellow Crane Tower to see the Yangtze.", "source": "our own", "native_check": false},
+    {"place": "hangzhou", "zh": "杭州 有 西湖 ， 也 有 白蛇傳 的|de5 故事|gu4shi5 。", "en": "Hangzhou has West Lake and the story of the White Snake.", "source": "our own", "native_check": false},
+    {"place": "shanghai", "zh": "上海 晚上 的|de5 燈光 很 亮 。", "en": "Shanghai's lights at night are very bright.", "source": "our own", "native_check": false},
+    {"place": "shenzhen", "zh": "在 深圳 ， 我們 打|da3 電話 跟 朋友 說|shuo1 新年 快樂 。", "en": "In Shenzhen we phone our friends to say Happy New Year.", "source": "our own", "native_check": false},
+    {"place": "bridge", "zh": "大橋|da4qiao2 連|lian2 著|zhe5 兩岸 ， 朋友 們 一起 走 向|xiang4 和平 。", "en": "The great bridge links both shores, and friends walk together toward peace.", "source": "our own", "native_check": false}
+  ]
+}

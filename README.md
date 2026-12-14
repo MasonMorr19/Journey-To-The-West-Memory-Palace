@@ -44,6 +44,17 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   The first three check every stroke and its order; after a slip or two the next stroke flashes as a hint.
   You can also practise each part on its own (the buttons beside the character). Written characters
   count as 🖌 beside the lanterns.
+- **🗣 Speak room** (跟讀 *gēndú*, "read after the teacher"): for the current station, the character,
+  its word and its place's reading sit side by side. 🔊 listen (🐢 slower), 🎙 say it (the browser
+  records you), then 🔁 *Both* plays the model and then your voice. You judge: **像** close or **再** again.
+  No machine scoring; close ones count as 🗣 beside the lanterns. The microphone works when the page is
+  opened from disk in Chrome or Edge (`run_palace.bat`); some embedded viewers block it.
+- **📖 Read room** (朗讀 *lǎngdú*, read aloud): one short reading for every place on the road, told as our
+  own journey, from 我們走進客堂，向右轉。 to 朋友們一起走向和平。 Read it by yourself first, then check:
+  *+ Pinyin*, *+ Meaning*, tap a word to hear it alone, tap a gold character to visit its station.
+  *🏮 Ready only* shows the readings whose station characters you have all lit. Each card has the
+  same recorder. The sentences are our own (data/readings.json) and are marked ⚠️ until a native
+  speaker has read them; history notes cite Spence (1984).
 - **Look:** dark lacquer-and-ink background with rice-paper writing squares; Georgia for all
   Latin text (Chinese falls back to the system's Chinese serif).
 - **Phone and desktop are the same page.** `python tools/build_single.py` folds `web/` into one file,
@@ -56,20 +67,24 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
 - **Recorded voices:** on the PC run `make_audio.bat` or `make_audio.ps1` (needs internet once; installs gTTS and edge-tts).
   The default voice is **Google's** Chinese voice (`--voice google`, Taiwan Mandarin; `google-cn` for mainland),
   which is reliable for pronunciation; Microsoft voices are optional extras.
-  It records all 79 characters and 79 words into `web/audio/` and lists them in
+  It records all 79 characters, 79 words and the 26 readings into `web/audio/` and lists them in
   `web/data/audio-index.js`; choose the voice in the box at the top
   (`--voice yunxi` male, `--voice hsiaochen` Taiwan, `--voice all`). After recording, run
   `python tools/build_single.py` so the phone copy carries the clips too. Characters with two readings
   are spoken through a same-sound character (樂 as 岳 yuè) so the voice says the palace reading.
   Until then the app uses the browser's own Chinese voice; if the browser has none (Brave, some Windows
   setups), a red note at the bottom says so instead of staying silent.
-- Browser check: `node tests/smoke.js` (Playwright) walks all 79 stations, hears, writes a stroke and saves
+- Browser check: `node tests/smoke.js` (Playwright) walks all 79 stations, hears, writes a stroke, records with a fake microphone in Speak, opens all 26 readings, and saves
   screenshots; `node tests/smoke.js OUT dist/ricci-palace.html` tests the phone copy and
   `node tests/smoke.js OUT web/index.html phone` tests at iPhone size with touch.
 
 ---
 
 ## 🧱 How the data is built (Ricci palace)
+
+Readings live in [`data/readings.json`](data/readings.json): words split by spaces; `word|pinyin`
+picks one reading of a word with two (`和|he2`), `word|pinyin|English` adds a word CC-CEDICT lacks
+(`果阿|Guo3a1|Goa`). The build stops on any word it cannot place, so a typo can't slip through.
 
 One source of truth: [`data/palace.json`](data/palace.json) holds the 79 stations
 (Reception Hall, road from Italy, 20 cities x 3 hooks, closing bridge): character,

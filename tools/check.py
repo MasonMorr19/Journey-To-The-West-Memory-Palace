@@ -55,6 +55,16 @@ def main():
     check("every place has coordinates", not nocoord)
     check("walk ends on 和平 (peace)", st[-1]["word"] == "和平")
     check("Reception Hall: 武 要 利 好 then 和", heads[:5] == list("武要利好和"))
+    rd = d.get("readings", [])
+    noread = [p for p in places if p not in {r["place"] for r in rd}]
+    check("one reading for every place", not noread and len(rd) == len(places), f"{len(rd)} readings" + (f", missing {noread}" if noread else ""))
+    import re
+    han = lambda t: len(re.findall(r"[\u3400-\u9fff]", t))
+    badpy = [r["zh"] for r in rd if han(r["zh"]) != len(r["py"].split())]
+    check("reading pinyin: one syllable per character", not badpy, badpy)
+    check("readings end on 和平 (peace)", bool(rd) and rd[-1]["zh"].rstrip("。").endswith("和平"))
+    nat = sum(1 for r in rd if not r["native_check"])
+    rows.append(("readings waiting for a native speaker check ⚠️", True, f"{nat} of {len(rd)}"))
     pending = [f"{s['n']} {s['char']}" for s in st if s["verify"]]
     rows.append(("facts still marked to verify ⚠️", True, ", ".join(pending)))
     for f in ["ARPHIC-PUBLIC-LICENSE.txt", "LGPL-3.0.txt", "CC-BY-SA-4.0.txt"]:

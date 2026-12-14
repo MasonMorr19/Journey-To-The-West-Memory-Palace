@@ -68,6 +68,53 @@ def parts(decomp):
     return [c for c in decomp or "" if c not in IDS_OPS]
 
 
+PUNCT = set("，。！？：；、")
+
+
+def resolve(tok, ced):
+    """One space-separated token of a reading -> {w, py, en}. Fails loudly on a word
+    CC-CEDICT lacks or one with two readings and no word|pinyin choice."""
+    if tok in PUNCT:
+        return {"w": tok, "punct": True}
+    w, _, rest = tok.partition("|")
+    pick, _, en = rest.partition("|")
+    pick = " ".join(re.findall(r"[A-Za-zü:]+[1-5]", pick))  # "yun4he2" -> "yun4 he2"
+    es = ced.get(w, [])
+    if en:  # not in CC-CEDICT: our own pinyin and gloss
+        return {"w": w, "py": pinyin_marks(pick), "en": en, "own": True}
+    if not es:
+        raise SystemExit(f"FAIL reading word {w!r} is not in CC-CEDICT: write it as {w}|pinyin|English")
+    if pick:
+        hit = [e for e in es if e["pinyin"].lower() == pick.lower()]
+        if not hit:
+            raise SystemExit(f"FAIL {w}|{pick}: CC-CEDICT has {sorted({e['pinyin'] for e in es})}")
+    else:
+        low = [e for e in es if not e["pinyin"][:1].isupper()] or es
+        if len({e["pinyin"].lower() for e in low}) > 1:
+            raise SystemExit(f"FAIL {w} has more than one reading {sorted({e['pinyin'] for e in low})}: write {w}|pinyin")
+        hit = low
+    e = hit[0]
+    py = pick or e["pinyin"]  # our choice keeps its own case (he2, not He2)
+    senses = [x for x in e["english"] if not x.startswith("see ") and not x.startswith("CL:")]
+    return {"w": w, "py": pinyin_marks(py), "en": "; ".join(senses[:2]) or "(place name)"}
+
+
+def readings(ced, heads):
+    src = json.loads((ROOT / "data" / "readings.json").read_text(encoding="utf-8"))
+    out = []
+    for r in src["readings"]:
+        toks = [resolve(t, ced) for t in r["zh"].split()]
+        for t in toks:
+            if not t.get("punct"):
+                t["heads"] = [c for c in t["w"] if c in heads]
+        out.append({
+            "place": r["place"], "zh": "".join(t["w"] for t in toks), "tokens": toks, "en": r["en"],
+            "py": " ".join(t["py"] for t in toks if not t.get("punct")),
+            "note": r.get("note", ""), "source": r.get("source", ""), "native_check": r.get("native_check", False),
+        })
+    return out
+
+
 def build():
     palace = json.loads((ROOT / "data" / "palace.json").read_text(encoding="utf-8"))
     over = json.loads((ROOT / "data" / "overrides.json").read_text(encoding="utf-8"))
@@ -131,6 +178,7 @@ def build():
         "chars": chars,
         "families": families,
         "words": words,
+        "readings": readings(ced, set(heads)),
         "sources": {
             "strokes": "hanzi-writer-data 2.0.1 (Make Me a Hanzi graphics, Arphic Public License)",
             "parts": "Make Me a Hanzi dictionary.txt (LGPL-3.0), with corrections in data/overrides.json",
