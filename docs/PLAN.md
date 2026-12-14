@@ -1,6 +1,8 @@
 # 利瑪竇記憶宮殿 · The Matteo Ricci Memory Palace (plan)
 
-Status: **proposal, waiting for approval** (written 14 December 2026).
+Status: **approved 14 December 2026, traditional characters first.** The
+palace layout in section 3 is replaced by the city-tier design in [LOCI.md](LOCI.md)
+(10 major + 10 minor cities, 3 hooks each).
 Nothing below is built yet. Uncertain claims are marked ⚠️.
 
 ## 1. The idea in one picture
