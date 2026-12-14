@@ -1,16 +1,20 @@
 // Browser smoke test: opens web/index.html from disk, walks the palace, saves screenshots.
-// Run: node tests/smoke.js [outdir]   (needs Playwright; not part of CI)
+// Run: node tests/smoke.js [outdir] [page] [phone]   (needs Playwright; not part of CI)
+//   page  = web/index.html (default) or dist/ricci-palace.html (the single-file phone copy)
+//   phone = add the word phone to test at iPhone size with touch
 const { chromium } = require('playwright');
 const path = require('path');
 (async () => {
   const out = process.argv[2] || '/tmp/ricci-shots';
   require('fs').mkdirSync(out, { recursive: true });
+  const page = process.argv[3] || 'web/index.html', phone = process.argv[4] === 'phone';
+  const { devices } = require('playwright');
   const b = await chromium.launch();
-  const pg = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  const pg = await b.newPage(phone ? { ...devices['iPhone 13'], deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 900 } });
   const errors = [];
   pg.on('pageerror', e => errors.push(String(e)));
   pg.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await pg.goto('file://' + path.resolve(__dirname, '../web/index.html'));
+  await pg.goto('file://' + path.resolve(__dirname, '..', page));
   await pg.waitForSelector('#writer svg');
   await pg.screenshot({ path: out + '/01-hall.png' });
   const n = await pg.$$eval('#road .chip', e => e.length);
@@ -35,8 +39,11 @@ const path = require('path');
   // draw the first stroke of the current character along its median: the quiz must accept it
   const ch = await pg.textContent('.wpick.on');
   const med = await pg.evaluate(c => RICCI_DATA.chars[c].strokes.medians[0], ch);
+  await pg.$eval('#wbox', e => e.scrollIntoView({ block: 'center' }));
   const box = await (await pg.$('#wbox svg')).boundingBox();
-  const map = ([x, y]) => [box.x + 20 + x * 260 / 1024, box.y + 20 + (900 - y) * 260 / 1024];
+  const sc = box.width / 300;
+  const pad = Math.round(box.width / 15), inner = box.width - 2 * pad;
+  const map = ([x, y]) => [box.x + pad + x * inner / 1024, box.y + pad + (900 - y) * inner / 1024];
   const pts = med.map(map);
   await pg.mouse.move(...pts[0]); await pg.mouse.down();
   for (const p of pts.slice(1)) await pg.mouse.move(...p, { steps: 4 });
@@ -48,6 +55,6 @@ const path = require('path');
   console.log(JSON.stringify({ ch, frames, wmsg }));
   if (!/✓ Stroke 1/.test(wmsg)) errors.push('first stroke not accepted: ' + wmsg);
   await b.close();
-  console.log(JSON.stringify({ chips: n, afterFullLoop: back, last, errors }));
+  console.log(JSON.stringify({ page, phone, chips: n, afterFullLoop: back, last, errors }));
   if (errors.length || n < 79) process.exit(1);
 })();
