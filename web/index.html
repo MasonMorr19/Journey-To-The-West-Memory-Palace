@@ -13,25 +13,56 @@
 html{font-size:18.7px}
 body{margin:0;min-height:100vh;color:var(--ink);font:22.7px/1.55 Georgia,"Noto Serif TC","Noto Serif CJK TC","Source Han Serif TC","PMingLiU","Microsoft JhengHei","Songti TC",serif;
  background:radial-gradient(ellipse at 20% 0%,#7a4a31 0%,transparent 55%),radial-gradient(ellipse at 90% 100%,#35503f 0%,transparent 50%),linear-gradient(160deg,#4d3426 0%,#36261e 55%,#271c17 100%);background-attachment:fixed}
-header{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.7rem 1rem;border-bottom:2px solid var(--line);background:rgba(15,10,8,.7)}
-header h1{font-size:1.35rem;margin:0 1rem 0 0}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;padding:.6rem 1.2rem;border-bottom:2px solid var(--gold);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cpath d='M0 90 L0 62 C80 40 140 30 210 52 C260 20 330 14 400 46 C470 28 520 36 580 58 C660 18 760 10 840 50 C900 34 960 30 1020 54 C1090 26 1150 34 1200 48 L1200 90Z' fill='%23d9a845' fill-opacity='.10'/%3E%3Cpath d='M0 90 L0 74 C120 58 200 66 300 76 C420 56 520 60 640 78 C760 60 880 62 980 80 C1080 66 1150 70 1200 74 L1200 90Z' fill='%23f1ead9' fill-opacity='.07'/%3E%3C/svg%3E") bottom/100% 100% no-repeat,linear-gradient(180deg,rgba(20,12,9,.95),rgba(36,24,18,.92))}
+.seal{width:2.6rem;height:2.6rem;flex:none;border-radius:.35rem;background:var(--seal);color:#fff4e6;font-size:1.7rem;line-height:2.6rem;text-align:center;box-shadow:inset 0 0 0 3px rgba(255,240,220,.35),0 2px 8px rgba(0,0,0,.5);transform:rotate(-4deg)}
+header h1{font-size:1.35rem;margin:0}
+.prog{margin-left:auto;display:flex;flex-direction:column;gap:.25rem;align-items:flex-end;font-size:.9rem;color:var(--soft)}
+.lbar{width:min(22rem,40vw);height:.45rem;border-radius:1rem;background:rgba(255,248,230,.12);overflow:hidden}
+.lbar i{display:block;height:100%;background:linear-gradient(90deg,var(--seal),var(--gold));border-radius:1rem}
+.iconbtn{font-size:1.1rem}
+#settings{position:absolute;right:1rem;top:calc(100% + .4rem);z-index:6;background:#2b1d16;border:1px solid var(--gold);border-radius:.6rem;padding:.8rem 1rem;box-shadow:0 10px 30px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:.6rem;max-width:92vw}
+#settings[hidden]{display:none}
+.setrow{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-size:1rem}
+.setrow b{min-width:4rem;color:var(--gold);font-weight:normal}
+.shell{display:grid;grid-template-columns:7rem minmax(250px,320px) minmax(0,1fr);gap:1rem;padding:1rem;max-width:2300px;margin:auto}
+#rooms{position:sticky;top:5.5rem;align-self:start;display:flex;flex-direction:column;gap:.35rem}
+#rooms .grp{font-size:.75rem;color:var(--gold);letter-spacing:.08em;margin:.6rem 0 .1rem .2rem}
+#rooms .grp:first-child{margin-top:0}
+#rooms button{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.5rem .2rem;border-radius:.7rem;background:var(--card);position:relative}
+#rooms button .ic{font-size:1.6rem;line-height:1.2}
+#rooms button .lb{font-size:.8rem}
+#rooms button.on{background:var(--seal);border-color:var(--gold);box-shadow:0 0 0 2px rgba(217,168,69,.35)}
+#roadBtn{display:none;width:100%;text-align:left}
+.roadwrap{min-width:0}
 header h1 small{font-size:.8rem;color:var(--soft);font-weight:normal}
 button,select{font:inherit;font-size:1rem;padding:.35rem .8rem;border:1px solid var(--line);border-radius:.5rem;background:var(--tile);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--seal)}
 button.on{background:var(--seal);color:#fff;border-color:var(--seal)}
-.lanterns{margin-left:auto;font-size:1rem;color:var(--soft)}
-main{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:1rem;padding:1rem;max-width:2200px;margin:auto}
 /* desktop rule: use most of the screen, three equal columns side by side; phones fall back to one */
 .cols3{display:grid;gap:1.2rem;align-items:start}
 .cols3>div{min-width:0}
-@media (min-width:1100px){.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}.cols3 .top{flex-direction:column}.cols3 .picture{margin-top:0}}
+@media (min-width:1100px){.cols3{grid-template-columns:repeat(3,minmax(0,1fr))}.cols3.station{grid-template-columns:1.25fr 1fr 1fr}.cols3 .top{flex-direction:column}.cols3 .picture{margin-top:0}}
 @media (max-width:820px){
  html{font-size:17.5px}
  body{font-size:21px;background-attachment:scroll}
- main{grid-template-columns:1fr;padding:.5rem;gap:.6rem}
- #road{max-height:34vh}
+ .shell{grid-template-columns:1fr;padding:.5rem;gap:.6rem;padding-bottom:5.5rem}
+ #rooms{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:7;flex-direction:row;justify-content:space-around;gap:0;padding:.3rem .2rem calc(.3rem + env(safe-area-inset-bottom));background:rgba(20,12,9,.97);border-top:2px solid var(--gold)}
+ #rooms .grp{display:none}
+ #rooms button{flex:1;background:none;border:none;padding:.25rem 0}
+ #rooms button .ic{font-size:1.35rem}
+ #rooms button .lb{font-size:.7rem}
+ #roadBtn{display:block}
+ #road{display:none;max-height:50vh;margin-top:.4rem}
+ .roadwrap.open #road{display:block}
+ .prog{margin-left:0;align-items:flex-start;width:100%;order:5}
+ .lbar{width:100%}
+ .seal{width:2.1rem;height:2.1rem;line-height:2.1rem;font-size:1.35rem}
  header{padding:.5rem;gap:.4rem}
- header h1{font-size:1.15rem;width:100%;margin:0}
+ header h1{font-size:1.1rem;flex:1;margin:0}
+ header h1 small{display:none}
+ header{position:static}
+ #road{position:static}
  button,select{font-size:.95rem;padding:.4rem .6rem}
  #card{padding:.8rem}
  .top{gap:.8rem}
@@ -41,14 +72,28 @@ main{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:1r
  .tc{width:calc(50% - .5rem)}
  .wpad{gap:.6rem}
  .wmodel{display:none}
- .lanterns{margin-left:0;width:100%}
 }
 button,.chip,.part,canvas{touch-action:manipulation}
-#road{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.6rem;overflow:auto;max-height:calc(100vh - 7rem)}
-.place{margin:.2rem 0 .6rem}
-.place h3{font-size:1rem;margin:.2rem 0;display:flex;justify-content:space-between;gap:.4rem}
+#road{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:.6rem .6rem .6rem .4rem;overflow:auto;max-height:calc(100vh - 7.5rem);position:sticky;top:5.5rem}
+/* the road is drawn as a journey: a line of stops, each stop a lantern that fills as you light its stations */
+.place{position:relative;margin:0;padding:.15rem 0 .7rem 1.9rem}
+.place::before{content:"";position:absolute;left:.62rem;top:0;bottom:0;border-left:2px dashed rgba(217,168,69,.45)}
+.place .node{position:absolute;left:.15rem;top:.35rem;width:1.05rem;height:1.05rem;border-radius:50%;border:2px solid var(--gold);background:#2b1d16;z-index:1}
+.place.part .node{background:linear-gradient(90deg,var(--gold) 50%,#2b1d16 50%)}
+.place.full .node{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.place.here .node{border-color:var(--seal);box-shadow:0 0 0 3px rgba(208,72,60,.45)}
+.place.here h3{color:#fff}
+.place h3{font-size:1rem;margin:.1rem 0 .3rem;display:flex;justify-content:space-between;gap:.4rem;color:var(--ink)}
 .place h3 .tier{font-size:.75rem;color:var(--soft);font-weight:normal}
-.walkhead{font-size:.9rem;color:var(--seal);border-top:1px dashed var(--line);margin-top:.6rem;padding-top:.4rem}
+.walkhead{font-size:.85rem;color:#fff4e6;background:var(--seal);border-radius:.3rem;padding:.15rem .6rem;margin:.4rem 0 .5rem;letter-spacing:.03em}
+/* station step guide */
+.steps{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem;padding:.5rem;border-radius:.7rem;background:rgba(15,10,8,.35);border:1px solid var(--line)}
+.step{display:flex;align-items:center;gap:.4rem;font-size:.95rem;border-radius:2rem;padding:.25rem .8rem .25rem .3rem}
+.step .num{width:1.7rem;height:1.7rem;line-height:1.6rem;border-radius:50%;border:1px solid var(--gold);text-align:center;font-size:1rem}
+.step.done .num{background:var(--jade);border-color:var(--jade);color:#fff}
+.step.next{background:var(--seal);border-color:var(--gold);color:#fff}
+.step.next .num{background:#fff4e6;color:var(--seal)}
+.steps .stepnote{flex-basis:100%;font-size:.9rem;color:var(--soft);padding-left:.3rem}
 .chips{display:flex;flex-wrap:wrap;gap:.3rem}
 .chip{min-width:2.4rem;padding:.1rem .35rem;font-size:1.35rem;line-height:1.6;text-align:center;border:1px solid var(--line);border-radius:.4rem;background:var(--tile);cursor:pointer;position:relative}
 .chip.lit{background:var(--tile2);border-color:var(--gold)}
@@ -152,6 +197,12 @@ select option{background:#2b1b14;color:#f1ead9}
 .rgloss{font-size:1rem;min-height:1.2rem}
 .rctl{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
 .rctl button,.rec button{font-size:.9rem}
+.rctl{align-items:center}
+.rec.compact{margin:0;gap:.3rem}
+.rec.compact button{padding:.3rem .55rem}
+.rec.compact .r-msg{order:9}
+.rnote{font-size:.9rem;color:var(--soft);margin-top:.4rem}
+.rnote summary{cursor:pointer}
 /* 🧱 Build room */
 .tile{font-size:1.6rem;padding:.2rem .7rem;margin:.2rem;border-radius:.4rem;background:var(--paper);color:#2b1b14;border:1px solid var(--gold)}
 .tile.wrong{background:#f2c9c4;border-color:var(--seal)}
@@ -162,20 +213,42 @@ select option{background:#2b1b14;color:#f1ead9}
 .bline{font-size:2.1rem;line-height:1.5;margin-bottom:.6rem}
 .bgap{display:inline-block;min-width:2.2em;text-align:center;border-bottom:3px solid var(--seal);color:var(--gold)}
 .t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
+/* phone rules that must come after the base rules above */
+@media (max-width:820px){
+ .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:.3rem;padding:.35rem}
+ .step{flex-direction:column;gap:.1rem;padding:.25rem .1rem;font-size:.78rem;border-radius:.6rem;text-align:center}
+ .step .num{width:1.5rem;height:1.5rem;line-height:1.4rem;font-size:.85rem}
+ .steps .stepnote{grid-column:1/-1}
+ #road .place{padding-bottom:.5rem}
+}
 </style>
 </head>
 <body>
 <header>
+  <div class="seal" aria-hidden="true">硯</div>
   <h1>利瑪竇記憶宮殿 <small>The Matteo Ricci Memory Palace</small></h1>
-  <button id="w0" class="on">All</button><button id="w1">Walk 1: Ricci's road</button><button id="w2">Walk 2: onward</button>
-  <span style="width:1rem"></span><button id="mWalk" class="on">🏛 Walk</button><button id="mHear">👂 Hear</button><button id="mWrite">✍ Write</button><button id="mSpeak">🗣 Speak</button><button id="mRead">📖 Read</button><button id="mBuild">🧱 Build</button>
-  <select id="voice" class="voicepick" title="Voice"></select>
-  <span class="lanterns" id="lanterns"></span>
+  <div class="prog"><span id="lanterns"></span><div class="lbar"><i id="lbar"></i></div></div>
+  <button id="gear" class="iconbtn" title="Walks and voice" aria-expanded="false">⚙</button>
+  <div id="settings" hidden>
+    <div class="setrow"><b>Road</b> <button id="w0" class="on">All</button><button id="w1">Walk 1: Ricci's road</button><button id="w2">Walk 2: onward</button></div>
+    <div class="setrow"><b>Voice</b> <select id="voice" class="voicepick" title="Voice"></select></div>
+  </div>
 </header>
-<main>
-  <nav id="road" aria-label="Palace road"></nav>
+<div class="shell">
+  <nav id="rooms" aria-label="Rooms">
+    <div class="grp">學 Learn</div>
+    <button id="mWalk" class="on"><span class="ic">🏛</span><span class="lb">Station</span></button>
+    <button id="mWrite"><span class="ic">✍</span><span class="lb">Write</span></button>
+    <div class="grp">練 Practise</div>
+    <button id="mHear"><span class="ic">👂</span><span class="lb">Hear</span></button>
+    <button id="mSpeak"><span class="ic">🗣</span><span class="lb">Speak</span></button>
+    <button id="mBuild"><span class="ic">🧱</span><span class="lb">Build</span></button>
+    <div class="grp">用 Use</div>
+    <button id="mRead"><span class="ic">📖</span><span class="lb">Read</span></button>
+  </nav>
+  <div class="roadwrap"><button id="roadBtn" class="iconbtn">📍 <span id="roadNow"></span> ▾</button><nav id="road" aria-label="Palace road"></nav></div>
   <section id="card" aria-live="polite"></section>
-</main>
+</div>
 <footer>Strokes: hanzi-writer (MIT) with Make Me a Hanzi data (Arphic PL). Parts: Make Me a Hanzi (LGPL). Words: CC-CEDICT (CC BY-SA 4.0). Works offline.</footer>
 <script src="vendor/hanzi-writer.min.js"></script>
 <script src="data/ricci-data.js"></script>
@@ -257,24 +330,28 @@ function drawRoad() {
   let h = "", lastWalk = 0;
   const byPlace = {};
   ST.forEach((s, i) => (byPlace[s.place] = byPlace[s.place] || []).push(i));
+  const cls = id => { const n = byPlace[id].filter(i => prog.lit[ST[i].n]).length;
+    return (n === byPlace[id].length ? " full" : n ? " part" : "") + (ST[cur].place === id ? " here" : ""); };
   for (const p of D.places) {
     if (!byPlace[p.id] || !byPlace[p.id].some(visible)) continue;
     if (p.walk !== lastWalk) { h += `<div class="walkhead">${p.walk === 1 ? "Walk 1 · Ricci's road (1552-1610)" : "Walk 2 · our road onward (today)"}</div>`; lastWalk = p.walk; }
     if (p.id === "hall") {
       const ix = byPlace.hall; // SE NE NW SW centre; south at the bottom, door in the south wall
-      h += `<div class="place"><h3>${p.zh} ${esc(p.en)}</h3><div id="hall">
+      h += `<div class="place${cls(p.id)}"><span class="node"></span><h3>${p.zh} ${esc(p.en)}</h3><div id="hall">
         ${chip(ix[2])}<span class="lbl">north</span>${chip(ix[1])}
         <span class="lbl">west</span>${chip(ix[4])}<span class="lbl">east</span>
         ${chip(ix[3])}<span class="door">▲ door · turn right</span>${chip(ix[0])}</div></div>`;
       continue;
     }
-    h += `<div class="place"><h3><span>${p.zh} ${esc(p.en)}</span><span class="tier">${p.tier === "major" ? "major city" : p.tier === "minor" ? "minor city" : p.years}</span></h3><div class="chips">${byPlace[p.id].map(chip).join("")}</div></div>`;
+    h += `<div class="place${cls(p.id)}"><span class="node"></span><h3><span>${p.zh} ${esc(p.en)}</span><span class="tier">${p.tier === "major" ? "major city" : p.tier === "minor" ? "minor city" : p.years}</span></h3><div class="chips">${byPlace[p.id].map(chip).join("")}</div></div>`;
   }
   $("road").innerHTML = h;
   $("road").querySelectorAll(".chip").forEach(el => el.onclick = () => go(+el.dataset.i));
   const lit = Object.keys(prog.lit).length;
   const wr = Object.keys(prog.written || {}).length;
   const sp = Object.keys(prog.spoke || {}).length, rd = Object.keys(prog.read || {}).length;
+  $("lbar").style.width = (100 * lit / ST.length).toFixed(1) + "%";
+  const here = PL[ST[cur].place]; $("roadNow").textContent = `${here.zh} ${here.en} · station ${ST[cur].n}`;
   $("lanterns").textContent = `🏮 ${lit} of ${ST.length} lanterns lit` + (wr ? ` · 🖌 ${wr} written` : "") + (sp ? ` · 🗣 ${sp} spoken` : "") + (rd ? ` · 📖 ${rd} read` : "") + (Object.keys(prog.built || {}).length ? ` · 🧱 ${Object.keys(prog.built).length} built` : "");
 }
 
@@ -290,7 +367,7 @@ function drawCard() {
     if (!others.length) return "";
     return `<div class="family">${x} is also in: ${others.map(y => chip(ST.findIndex(t => t.char === y))).join(" ")}</div>`;
   }).join("");
-  $("card").innerHTML = `<div class="cols3"><div>
+  $("card").innerHTML = stepsHtml(s) + `<div class="cols3 station"><div>
   <div class="top">
     <div id="writer" style="width:${CARD}px;height:${CARD}px" title="Click to watch the strokes"></div>
     <div class="facts">
@@ -323,7 +400,8 @@ function drawCard() {
     charDataLoader: (ch, done) => done(D.chars[ch].strokes)
   });
   drawGrid();
-  $("hear").onclick = () => say(s.char);
+  $("hear").onclick = () => doStep(1);
+  $("steps").querySelectorAll(".step").forEach(b => b.onclick = () => doStep(+b.dataset.step));
   $("hearw").onclick = () => say(s.word);
   $("strokes").onclick = $("writer").onclick = () => writer.animateCharacter();
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
@@ -333,6 +411,27 @@ function drawCard() {
   $("card").querySelectorAll(".family .chip").forEach(el => el.onclick = () => go(+el.dataset.i));
 }
 
+// ① see ② hear ③ write ④ say ⑤ read: the old order of study, one station at a time
+function stepsHtml(s) {
+  const done = [!!prog.lit[s.n], !!(prog.heard || {})[s.char], !!(prog.written || {})[s.char], !!(prog.spoke || {})[s.char], !!(prog.read || {})[s.place]];
+  const names = [["看", "See", "watch the strokes"], ["聽", "Hear", "listen to it"], ["寫", "Write", "trace it"], ["說", "Say", "say it back"], ["讀", "Read", "read its line aloud"]];
+  const next = done.findIndex(d => !d);
+  return `<div class="steps" id="steps">${names.map(([zh, en], k) => `<button class="step${done[k] ? " done" : ""}${k === next ? " next" : ""}" data-step="${k}"><span class="num">${done[k] ? "✓" : k + 1}</span>${zh} ${en}</button>`).join("")}
+    <div class="stepnote">${next < 0 ? "🏮 Every step done here. Walk on ▶ to the next station." : `Next: <b>${names[next][1]}</b>, ${names[next][2]}.`}</div></div>`;
+}
+function doStep(k) {
+  const s = ST[cur];
+  if (k === 0) writer && writer.animateCharacter();
+  else if (k === 1) { say(s.char); prog.heard = prog.heard || {}; prog.heard[s.char] = 1; save(); refreshSteps(); }
+  else if (k === 2) setView("write");
+  else if (k === 3) setView("speak");
+  else setView("read");
+}
+function refreshSteps() {
+  const el = $("steps"); if (!el) return;
+  el.outerHTML = stepsHtml(ST[cur]);
+  $("steps").querySelectorAll(".step").forEach(b => b.onclick = () => doStep(+b.dataset.step));
+}
 function drawGrid() { // 米字格: the red practice grid
   const svg = document.querySelector("#writer svg"); if (!svg) return;
   const ns = "http://www.w3.org/2000/svg", g = document.createElementNS(ns, "g");
@@ -407,6 +506,12 @@ function setWalk(w) {
   walk = w; ["w0","w1","w2"].forEach((id, k) => $(id).classList.toggle("on", k === w));
   if (!visible(cur)) step(1); else { drawRoad(); setView(view); }
 }
+$("gear").onclick = () => { const st = $("settings"); st.hidden = !st.hidden; $("gear").setAttribute("aria-expanded", String(!st.hidden)); };
+document.addEventListener("click", e => { if (!$("settings").hidden && !e.target.closest("#settings,#gear")) { $("settings").hidden = true; $("gear").setAttribute("aria-expanded", "false"); } });
+$("roadBtn").onclick = () => {
+  const w = document.querySelector(".roadwrap"); w.classList.toggle("open");
+  const el = document.querySelector("#road .cur"); if (w.classList.contains("open") && el) el.scrollIntoView({block: "center"});
+};
 $("w0").onclick = () => setWalk(0); $("w1").onclick = () => setWalk(1); $("w2").onclick = () => setWalk(2);
 document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);

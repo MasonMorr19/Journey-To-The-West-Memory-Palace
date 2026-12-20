@@ -20,11 +20,15 @@ const path = require('path');
   const n = await pg.$$eval('#road .chip', e => e.length);
   for (let i = 0; i < 79; i++) await pg.keyboard.press('ArrowRight');
   const back = await pg.textContent('.where');
-  await pg.click('#w2');
+  await pg.click('#gear'); await pg.click('#w2'); await pg.click('#gear');
+  if (phone) await pg.click('#roadBtn');
   await pg.screenshot({ path: out + '/02-walk2.png' });
   const last = await pg.evaluate(() => window.RICCI_DATA.stations.at(-1).word);
   const all = await pg.$$('#road .chip'); await all[all.length - 1].click();
   await pg.screenshot({ path: out + '/03-last.png' });
+  // step guide: Hear marks step 2 done
+  await pg.click('[data-step="1"]');
+  if (!(await pg.$('.step.done[data-step="1"]'))) errors.push('step guide: hear not marked');
   await pg.click('#mHear');
   await pg.waitForSelector('.hc');
   await pg.click('.hc');
@@ -60,7 +64,7 @@ const path = require('path');
   await pg.click('.scol .r-ok').catch(() => errors.push('speak: no close button'));
   await pg.screenshot({ path: out + '/08-speak.png' });
   // 讀 Read: every place has a reading; tap a word, show pinyin, mark it read
-  await pg.click('#w0'); await pg.click('#mRead'); await pg.waitForSelector('.rcard');
+  await pg.click('#gear'); await pg.click('#w0'); await pg.click('#gear'); await pg.click('#mRead'); await pg.waitForSelector('.rcard');
   const cards = await pg.$$eval('.rcard', e => e.length);
   await pg.click('.rcard .rw'); await pg.click('#rpy');
   await pg.click('.rcard .rdone');

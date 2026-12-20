@@ -60,6 +60,13 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   the first wrong tile and you try again. **填 Fill the gap**: one palace word is missing; choose it from four
   (a wrong pick says what that word means). The finished line shows with pinyin, plays, and counts as 🧱
   beside the lanterns. It checks against the palace's own line, so another good word order may be refused.
+- **Layout (December 2026 redesign):** a slim top bar (seal 硯, title, a lantern progress bar, and ⚙ for the
+  walk filter and voice). On the left, the rooms are grouped the way study goes: **學 Learn** (Station, Write),
+  **練 Practise** (Hear, Speak, Build), **用 Use** (Read). The road is drawn as a journey line: each city
+  is a stop whose lantern fills as you light its stations, and the red ring marks where you are. Each station
+  card opens with a five-step guide (**看 See · 聽 Hear · 寫 Write · 說 Say · 讀 Read**) that ticks off what you
+  have done and highlights the next step. On a phone the rooms become a bottom tab bar and the road folds
+  behind a 📍 button.
 - **Look:** dark lacquer-and-ink background with rice-paper writing squares; Georgia for all
   Latin text (Chinese falls back to the system's Chinese serif).
 - **Phone and desktop are the same page.** `python tools/build_single.py` folds `web/` into one file,

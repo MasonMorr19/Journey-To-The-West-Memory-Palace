@@ -17,11 +17,12 @@
 
   // One recorder: 🔊 listen · 🎙 say it · ▶ me · 🔁 both · then 像 close / 再 again.
   // ctx: {say(text, rate) -> Promise, spoke(text, close)}
-  S.recorder = function (text, ctx) {
+  S.recorder = function (text, ctx, compact) {
     const box = document.createElement("div");
-    box.className = "rec";
-    box.innerHTML = `<button class="r-listen">🔊 Listen</button><button class="r-slow" title="slower">🐢</button><button class="r-rec">🎙 Say it</button>
-      <button class="r-me" disabled>▶ Me</button><button class="r-both" disabled>🔁 Both</button>
+    box.className = "rec" + (compact ? " compact" : "");
+    const L = compact ? {listen: "🔊", rec: "🎙", me: "▶", both: "🔁"} : {listen: "🔊 Listen", rec: "🎙 Say it", me: "▶ Me", both: "🔁 Both"};
+    box.innerHTML = `<button class="r-listen" title="Listen">${L.listen}</button><button class="r-slow" title="Slower">🐢</button><button class="r-rec" title="Say it: record yourself">${L.rec}</button>
+      <button class="r-me" title="Play me" disabled>${L.me}</button><button class="r-both" title="Model, then me" disabled>${L.both}</button>
       <span class="r-rate" hidden><button class="r-ok">像 close</button><button class="r-again">再 again</button></span>
       <div class="r-msg"></div>`;
     const q = c => box.querySelector(c), msg = t => { q(".r-msg").innerHTML = t; };
@@ -49,13 +50,13 @@
         active = null;
         if (url) URL.revokeObjectURL(url);
         url = URL.createObjectURL(new Blob(chunks, {type: rec.mimeType || "audio/webm"}));
-        q(".r-rec").textContent = "🎙 Again"; q(".r-rec").classList.remove("live");
+        q(".r-rec").textContent = compact ? "🎙" : "🎙 Again"; q(".r-rec").classList.remove("live");
         q(".r-me").disabled = q(".r-both").disabled = false; q(".r-rate").hidden = false;
         msg("Now press 🔁 Both: the model, then you. Was it close?");
         box.dataset.recorded = "1";
       };
       rec.start(); active = stop;
-      q(".r-rec").textContent = "⏹ Stop"; q(".r-rec").classList.add("live");
+      q(".r-rec").textContent = compact ? "⏹" : "⏹ Stop"; q(".r-rec").classList.add("live");
       msg("● Listening… say it now.");
       timer = setTimeout(stop, Math.max(3000, [...text].length * 700 + 2000));
     };
