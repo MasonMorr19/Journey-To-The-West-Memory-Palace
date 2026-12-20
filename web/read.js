@@ -31,9 +31,8 @@
       <div class="rline">${words}</div>
       <div class="ren">${esc(r.en)}</div>
       <div class="rgloss hint"></div>
-      <div class="rctl"><button class="rshow">拼 Pinyin</button><button class="rmean">意 Meaning</button><button class="rdone">✓ I read it aloud</button></div>
-      ${r.note ? `<div class="note">📜 ${esc(r.note)} <i>(${esc(r.source)})</i></div>` : ""}
-      ${r.native_check ? "" : '<div class="verify">⚠️ our own sentence: a native speaker check is welcome</div>'}
+      <div class="rctl"><button class="rshow" title="Show pinyin">拼</button><button class="rmean" title="Show meaning">意</button><button class="rdone" title="I read it aloud">✓ Read</button></div>
+      ${r.note ? `<details class="rnote"><summary>📜 History</summary>${esc(r.note)} <i>(${esc(r.source)})</i></details>` : ""}
     </article>`;
   }
 
@@ -44,6 +43,7 @@
     el.innerHTML = `<div class="speakhead"><b>讀 Read aloud</b> <span class="hint">朗讀 lǎngdú: read each line aloud by yourself first, then check it. Tap a word to hear it alone; tap a gold character to visit its station.</span>
       <span class="wbar"><button id="rnone" class="${show === "none" ? "on" : ""}">Characters only</button><button id="rpy" class="${show === "py" ? "on" : ""}">+ Pinyin</button><button id="rall" class="${show === "all" ? "on" : ""}">+ Meaning</button>
       <button id="ronly" class="${only ? "on" : ""}">🏮 Ready only (${nReady})</button></span></div>
+      ${(D.readings || []).some(r => !r.native_check) ? '<div class="verify" style="width:100%;margin:-.4rem 0 .8rem">⚠️ These sentences are our own, written for the palace; a native speaker check is welcome.</div>' : ""}
       <div class="rgrid show-${show}">${list.map(r => card(r, ctx)).join("") || '<p class="hint">No reading is ready yet: light the lanterns of a place first (walk its stations).</p>'}</div>`;
     const redraw = () => R.draw(el, ctx);
     el.querySelector("#rnone").onclick = () => { show = "none"; redraw(); };
@@ -52,13 +52,10 @@
     el.querySelector("#ronly").onclick = () => { only = !only; redraw(); };
     el.querySelectorAll(".rcard").forEach(c => {
       const r = D.readings.find(x => x.place === c.dataset.place);
-      const tools = document.createElement("div");
-      tools.className = "rtools";
-      tools.appendChild(window.RicciSpeak.recorder(r.zh, ctx));
-      c.querySelector(".rctl").after(tools);
+      c.querySelector(".rctl").prepend(window.RicciSpeak.recorder(r.zh, ctx, true));
       c.querySelector(".rshow").onclick = () => c.classList.toggle("py");
       c.querySelector(".rmean").onclick = () => c.classList.toggle("mean");
-      c.querySelector(".rdone").onclick = e => { ctx.readIt(r.place); e.target.textContent = "✓ 好 Well read"; };
+      c.querySelector(".rdone").onclick = e => { ctx.readIt(r.place); e.target.textContent = "✓ 好"; };
       c.querySelectorAll(".rw").forEach(w => w.onclick = ev => {
         const t = r.tokens[+w.dataset.k];
         if (ev.target.classList.contains("rh")) { ctx.go(+ev.target.dataset.i); return; }
