@@ -29,7 +29,7 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   turn right: 武 south-east, 要 north-east, 利 north-west, 好 south-west, our 和 in the middle),
   then each city with its three hooks (看 sight, 聽 sound, 手 hand). A red 十 marks every tenth place.
 - **Right:** the station. Click the character (or press Space) to watch its strokes on a
-  米字格 grid; 🔊 says it with your browser's Chinese voice (recorded clips come later);
+  米字格 grid; 🔊 plays the recorded Google voice (or the browser's own Chinese voice where no clip exists);
   parts show what each piece means and which other palace characters share it; the word shows
   how the character joins another.
 - ◀ ▶ keys walk the palace; **Walk on** walks by itself. Each station you visit lights a 🏮 lantern
@@ -55,6 +55,11 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   *🏮 Ready only* shows the readings whose station characters you have all lit. Each card has the
   same recorder. The sentences are our own (data/readings.json) and are marked ⚠️ until a native
   speaker has read them; history notes cite Spence (1984).
+- **🧱 Build room** (造句 *zàojù*, make a sentence): rebuild each reading from its words. **排 Arrange**:
+  the word tiles come shuffled; listen (🔊, 🐢) or follow the meaning and tap them into order; a slip marks
+  the first wrong tile and you try again. **填 Fill the gap**: one palace word is missing; choose it from four
+  (a wrong pick says what that word means). The finished line shows with pinyin, plays, and counts as 🧱
+  beside the lanterns. It checks against the palace's own line, so another good word order may be refused.
 - **Look:** dark lacquer-and-ink background with rice-paper writing squares; Georgia for all
   Latin text (Chinese falls back to the system's Chinese serif).
 - **Phone and desktop are the same page.** `python tools/build_single.py` folds `web/` into one file,
@@ -74,7 +79,7 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   are spoken through a same-sound character (樂 as 岳 yuè) so the voice says the palace reading.
   Until then the app uses the browser's own Chinese voice; if the browser has none (Brave, some Windows
   setups), a red note at the bottom says so instead of staying silent.
-- Browser check: `node tests/smoke.js` (Playwright) walks all 79 stations, hears, writes a stroke, records with a fake microphone in Speak, opens all 26 readings, and saves
+- Browser check: `node tests/smoke.js` (Playwright) walks all 79 stations, hears, writes a stroke, records with a fake microphone in Speak, opens all 26 readings, builds a line in Build (wrong order, then right) and fills a gap, and saves
   screenshots; `node tests/smoke.js OUT dist/ricci-palace.html` tests the phone copy and
   `node tests/smoke.js OUT web/index.html phone` tests at iPhone size with touch.
 

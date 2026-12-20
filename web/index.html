@@ -152,6 +152,15 @@ select option{background:#2b1b14;color:#f1ead9}
 .rgloss{font-size:1rem;min-height:1.2rem}
 .rctl{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
 .rctl button,.rec button{font-size:.9rem}
+/* 🧱 Build room */
+.tile{font-size:1.6rem;padding:.2rem .7rem;margin:.2rem;border-radius:.4rem;background:var(--paper);color:#2b1b14;border:1px solid var(--gold)}
+.tile.wrong{background:#f2c9c4;border-color:var(--seal)}
+.tile:disabled{opacity:.5}
+.bans{min-height:3.6rem;padding:.4rem;border:2px dashed var(--line);border-radius:.5rem;margin-bottom:.6rem}
+.bans.ok{border-color:var(--jade);border-style:solid;background:var(--ok)}
+.bpool{display:flex;flex-wrap:wrap}
+.bline{font-size:2.1rem;line-height:1.5;margin-bottom:.6rem}
+.bgap{display:inline-block;min-width:2.2em;text-align:center;border-bottom:3px solid var(--seal);color:var(--gold)}
 .t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
 </style>
 </head>
@@ -159,7 +168,7 @@ select option{background:#2b1b14;color:#f1ead9}
 <header>
   <h1>利瑪竇記憶宮殿 <small>The Matteo Ricci Memory Palace</small></h1>
   <button id="w0" class="on">All</button><button id="w1">Walk 1: Ricci's road</button><button id="w2">Walk 2: onward</button>
-  <span style="width:1rem"></span><button id="mWalk" class="on">🏛 Walk</button><button id="mHear">👂 Hear</button><button id="mWrite">✍ Write</button><button id="mSpeak">🗣 Speak</button><button id="mRead">📖 Read</button>
+  <span style="width:1rem"></span><button id="mWalk" class="on">🏛 Walk</button><button id="mHear">👂 Hear</button><button id="mWrite">✍ Write</button><button id="mSpeak">🗣 Speak</button><button id="mRead">📖 Read</button><button id="mBuild">🧱 Build</button>
   <select id="voice" class="voicepick" title="Voice"></select>
   <span class="lanterns" id="lanterns"></span>
 </header>
@@ -175,6 +184,7 @@ select option{background:#2b1b14;color:#f1ead9}
 <script src="write.js"></script>
 <script src="speak.js"></script>
 <script src="read.js"></script>
+<script src="build.js"></script>
 <script>
 "use strict";
 const D = window.RICCI_DATA;
@@ -194,7 +204,7 @@ function tone(py) {
 }
 const toned = py => py.split(" ").map(s => `<span class="t${tone(s)}">${esc(s)}</span>`).join(" ");
 
-// Sound: the browser's own Chinese voice for now (recorded clips come in the Hear room PR)
+// Sound: recorded Google clips first (web/audio), then the browser's own Chinese voice
 let zhVoice = null;
 function pickVoice() {
   const vs = speechSynthesis.getVoices();
@@ -265,7 +275,7 @@ function drawRoad() {
   const lit = Object.keys(prog.lit).length;
   const wr = Object.keys(prog.written || {}).length;
   const sp = Object.keys(prog.spoke || {}).length, rd = Object.keys(prog.read || {}).length;
-  $("lanterns").textContent = `🏮 ${lit} of ${ST.length} lanterns lit` + (wr ? ` · 🖌 ${wr} written` : "") + (sp ? ` · 🗣 ${sp} spoken` : "") + (rd ? ` · 📖 ${rd} read` : "");
+  $("lanterns").textContent = `🏮 ${lit} of ${ST.length} lanterns lit` + (wr ? ` · 🖌 ${wr} written` : "") + (sp ? ` · 🗣 ${sp} spoken` : "") + (rd ? ` · 📖 ${rd} read` : "") + (Object.keys(prog.built || {}).length ? ` · 🧱 ${Object.keys(prog.built).length} built` : "");
 }
 
 function hookIcon(h) { return h.startsWith("看") ? "👁 看 sight" : h.startsWith("聽") ? "👂 聽 sound" : h.startsWith("手") ? "✋ 手 hand" : "🏛 " + h; }
@@ -341,11 +351,12 @@ let view = "walk";
 const fit = (max, margin) => Math.max(180, Math.min(max, (window.innerWidth || 1024) - margin));
 const CARD = fit(260, 70);
 function setView(v) {
-  view = v; ["Walk","Hear","Write","Speak","Read"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
+  view = v; ["Walk","Hear","Write","Speak","Read","Build"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
   if (v === "hear") RicciHear.draw($("card"), say, i => { setView("walk"); go(i); });
   else if (v === "write") RicciWrite.draw($("card"), WCTX);
   else if (v === "speak") RicciSpeak.draw($("card"), SCTX);
   else if (v === "read") { RicciRead.draw($("card"), SCTX); SCTX.scroll = false; }
+  else if (v === "build") RicciBuild.draw($("card"), SCTX);
   else drawCard();
 }
 const WCTX = {
@@ -358,8 +369,10 @@ const SCTX = {
   visible: place => walk === 0 || PL[place].walk === walk,
   go: i => { view = "walk"; go(i); setView("walk"); },
   spoke: (text, close) => { if (!close) return; prog.spoke = prog.spoke || {}; prog.spoke[text] = (prog.spoke[text] || 0) + 1; save(); drawRoad(); },
+  builtIt: place => { prog.built = prog.built || {}; prog.built[place] = (prog.built[place] || 0) + 1; save(); drawRoad(); },
   readIt: place => { prog.read = prog.read || {}; prog.read[place] = (prog.read[place] || 0) + 1; save(); drawRoad(); }
 };
+$("mBuild").onclick = () => setView("build");
 $("mSpeak").onclick = () => setView("speak"); $("mRead").onclick = () => { SCTX.scroll = true; setView("read"); };
 $("mWalk").onclick = () => setView("walk"); $("mHear").onclick = () => setView("hear"); $("mWrite").onclick = () => setView("write");
 (function voices() {
@@ -375,6 +388,7 @@ function go(i) {
   else if (view === "walk") drawCard();
   else if (view === "speak") RicciSpeak.draw($("card"), SCTX);
   else if (view === "read") { SCTX.scroll = true; RicciRead.draw($("card"), SCTX); SCTX.scroll = false; }
+  else if (view === "build") RicciBuild.draw($("card"), SCTX);
   else setView("walk");
   const el = document.querySelector("#road .cur"); if (el && el.scrollIntoView) el.scrollIntoView({block: "nearest"});
 }

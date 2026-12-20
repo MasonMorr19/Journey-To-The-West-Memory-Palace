@@ -68,7 +68,29 @@ const path = require('path');
   const lan = await pg.textContent('#lanterns');
   if (cards < 26) errors.push('read: only ' + cards + ' readings');
   if (!/spoken/.test(lan) || !/read/.test(lan)) errors.push('lanterns do not count speak/read: ' + lan);
-  console.log(JSON.stringify({ ch, frames, wmsg, cols, cards, lan }));
+  // 🧱 Build: a wrong order is caught, the right order is accepted; then fill a gap
+  await pg.click('#mBuild'); await pg.waitForSelector('.bpool .tile');
+  const want = await pg.evaluate(() => { const pl = document.querySelector('#bhead').dataset.place;
+    const r = RICCI_DATA.readings.find(x => x.place === pl);
+    return r.tokens.filter(t => !t.punct).map(t => t.w); });
+  const tapOrder = async order => { for (const w of order) { const tiles = await pg.$$('.bpool .tile');
+    for (const t of tiles) if ((await t.textContent()) === w) { await t.click(); break; } } };
+  await tapOrder(want.slice().reverse());
+  const wrongShown = await pg.$$eval('#bans .tile.wrong', e => e.length);
+  await pg.click('#bans .tile');  // the first tile sends everything back
+  await tapOrder(want);
+  const built = await pg.textContent('#bmsg');
+  await pg.screenshot({ path: out + '/10-build.png' });
+  if (!wrongShown) errors.push('build: wrong order not marked');
+  if (!/Built/.test(built)) errors.push('build: right order not accepted: ' + built);
+  await pg.click('#bF'); await pg.waitForSelector('.bgap');
+  for (const t of await pg.$$('.bpool .tile')) { if (/Built/.test(await pg.textContent('#bmsg'))) break; if (!(await t.isDisabled())) await t.click(); }
+  const filled = await pg.textContent('#bmsg');
+  await pg.screenshot({ path: out + '/11-fill.png' });
+  if (!/Built/.test(filled)) errors.push('fill: never accepted: ' + filled);
+  const lan2 = await pg.textContent('#lanterns');
+  if (!/built/.test(lan2)) errors.push('lanterns do not count built: ' + lan2);
+  console.log(JSON.stringify({ ch, frames, wmsg, cols, cards, lan: lan2, built, filled }));
   if (!/✓ Stroke 1/.test(wmsg)) errors.push('first stroke not accepted: ' + wmsg);
   await b.close();
   console.log(JSON.stringify({ page, phone, chips: n, afterFullLoop: back, last, errors }));
