@@ -201,6 +201,8 @@ select option{background:#2b1b14;color:#f1ead9}
 .rec.compact{margin:0;gap:.3rem}
 .rec.compact button{padding:.3rem .55rem}
 .rec.compact .r-msg{order:9}
+.shelves{margin:-.3rem 0 .8rem}
+.fintro{margin:-.2rem 0 .9rem;font-size:1rem;max-width:70rem}
 .rnote{font-size:.9rem;color:var(--soft);margin-top:.4rem}
 .rnote summary{cursor:pointer}
 /* 🧱 Build room */
@@ -393,6 +395,7 @@ function drawCard() {
   <div class="section" style="margin-top:0"><h4>WORD</h4>
     <div class="word">${esc(s.word)}<span class="py">${toned(w.pinyin)}</span> <button id="hearw">🔊</button><span class="en">${esc(w.en)}${w.simplified !== s.word ? " · simplified " + esc(w.simplified) : ""}</span></div>
   </div>
+  ${s.place === "nanchang" ? `<div class="section"><button id="tofriend">🤝 Read Ricci's 交友論 On Friendship, written here in 1595</button></div>` : ""}
   <div class="section note">Source: ${esc(s.source)} ${s.verify ? '<span class="verify">⚠️ still to verify</span>' : ""}<br>${esc(p.note)}</div></div></div>`;
   writer = HanziWriter.create("writer", s.char, {
     width: CARD, height: CARD, padding: Math.round(CARD * .07), showOutline: true, strokeColor: "#1f1c18", outlineColor: "#f2c9c4",
@@ -407,6 +410,7 @@ function drawCard() {
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   $("auto").onclick = toggleAuto;
   $("towrite").onclick = () => setView("write");
+  if ($("tofriend")) $("tofriend").onclick = () => { RicciRead.shelf("friend"); setView("read"); };
   $("card").querySelectorAll(".part").forEach(el => el.onclick = () => { say(el.dataset.ch); });
   $("card").querySelectorAll(".family .chip").forEach(el => el.onclick = () => go(+el.dataset.i));
 }

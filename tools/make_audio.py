@@ -39,6 +39,9 @@ def items():
     for r in json.loads((ROOT / "data" / "readings.json").read_text(encoding="utf-8"))["readings"]:
         text = "".join(t.split("|")[0] for t in r["zh"].split())
         out.append((text, text, "reading"))
+    for r in json.loads((ROOT / "data" / "friendship.json").read_text(encoding="utf-8"))["maxims"]:
+        text = "".join(t.split("|")[0] for t in r["zh"].split())
+        out.append((text, text, "reading"))
     seen, uniq = set(), []
     for t in out:
         if t[0] not in seen:

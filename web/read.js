@@ -7,7 +7,8 @@
   const D = window.RICCI_DATA, ST = D.stations;
   const R = window.RicciRead = {};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  let show = "none", only = false; // show: none | py | all
+  let show = "none", only = false, shelf = "road"; // show: none | py | all; shelf: road | friend
+  const SHELF = () => shelf === "friend" ? (D.friendship || []) : (D.readings || []);
   const byChar = Object.fromEntries(ST.map((s, i) => [s.char, i]));
 
   function ready(r, lit) {
@@ -15,7 +16,7 @@
   }
 
   function card(r, ctx) {
-    const lit = ctx.prog().lit, p = D.places.find(x => x.id === r.place);
+    const lit = ctx.prog().lit, p = D.places.find(x => x.id === r.place) || {id: r.place, zh: "交友論", en: `On Friendship · maxim ${r.n}`};
     const read = (ctx.prog().read || {})[r.place] || 0;
     // punctuation rides on the word before it, so a line never starts with "，"
     const parts = [];
@@ -27,7 +28,8 @@
     });
     const words = parts.map(x => `<span class="rw" data-k="${x.k}"><span class="rz">${x.chars}<span class="rp">${x.p}</span></span><span class="rpy">${ctx.toned(x.py)}</span></span>`).join("");
     return `<article class="rcard${ready(r, lit) ? " ready" : ""}${p.id === ST[ctx.cur()].place ? " here" : ""}" data-place="${r.place}">
-      <div class="rwhere">${esc(p.zh)} ${esc(p.en)}${ready(r, lit) ? ' <span class="rready">🏮 all its stations lit</span>' : ""}${read ? ` <span class="spoke">📖 ${read}</span>` : ""}</div>
+      <div class="rwhere">${esc(p.zh)} ${esc(p.en)}${ready(r, lit) ? ' <span class="rready">🏮 all its palace characters lit</span>' : ""}${read ? ` <span class="spoke">📖 ${read}</span>` : ""}</div>
+      
       <div class="rline">${words}</div>
       <div class="ren">${esc(r.en)}</div>
       <div class="rgloss hint"></div>
@@ -36,22 +38,28 @@
     </article>`;
   }
 
+  R.shelf = v => { shelf = v; };
   R.draw = function (el, ctx) {
     const lit = ctx.prog().lit;
-    const list = (D.readings || []).filter(r => ctx.visible(r.place) && (!only || ready(r, lit)));
-    const nReady = (D.readings || []).filter(r => ready(r, lit)).length;
+    const all = SHELF(), friend = shelf === "friend";
+    const list = all.filter(r => (friend || ctx.visible(r.place)) && (!only || ready(r, lit)));
+    const nReady = all.filter(r => ready(r, lit)).length;
     el.innerHTML = `<div class="speakhead"><b>讀 Read aloud</b> <span class="hint">朗讀 lǎngdú: read each line aloud by yourself first, then check it. Tap a word to hear it alone; tap a gold character to visit its station.</span>
       <span class="wbar"><button id="rnone" class="${show === "none" ? "on" : ""}">Characters only</button><button id="rpy" class="${show === "py" ? "on" : ""}">+ Pinyin</button><button id="rall" class="${show === "all" ? "on" : ""}">+ Meaning</button>
       <button id="ronly" class="${only ? "on" : ""}">🏮 Ready only (${nReady})</button></span></div>
-      ${(D.readings || []).some(r => !r.native_check) ? '<div class="verify" style="width:100%;margin:-.4rem 0 .8rem">⚠️ These sentences are our own, written for the palace; a native speaker check is welcome.</div>' : ""}
+      <div class="wbar shelves"><button id="sRoad" class="${friend ? "" : "on"}">🛤 我們的路 Our road</button><button id="sFriend" class="${friend ? "on" : ""}">🤝 交友論 Ricci's On Friendship</button></div>
+      ${friend ? '<div class="note fintro">Ricci wrote 交友論, his first book in Chinese, in Nanchang in 1595 for a prince of the Ming house: a hundred short sayings on friendship. Here are twelve, in his own classical Chinese (文言), with our own plain English. Classical Chinese is terse: one character often does the work of a modern two-character word (友 for 朋友). <span class="verify">⚠️ Typed from page images of a modern edition; still to check against a second copy.</span></div>'
+        : (D.readings || []).some(r => !r.native_check) ? '<div class="verify" style="width:100%;margin:-.4rem 0 .8rem">⚠️ These sentences are our own, written for the palace; a native speaker check is welcome.</div>' : ""}
       <div class="rgrid show-${show}">${list.map(r => card(r, ctx)).join("") || '<p class="hint">No reading is ready yet: light the lanterns of a place first (walk its stations).</p>'}</div>`;
     const redraw = () => R.draw(el, ctx);
     el.querySelector("#rnone").onclick = () => { show = "none"; redraw(); };
     el.querySelector("#rpy").onclick = () => { show = "py"; redraw(); };
     el.querySelector("#rall").onclick = () => { show = "all"; redraw(); };
     el.querySelector("#ronly").onclick = () => { only = !only; redraw(); };
+    el.querySelector("#sRoad").onclick = () => { shelf = "road"; redraw(); };
+    el.querySelector("#sFriend").onclick = () => { shelf = "friend"; redraw(); };
     el.querySelectorAll(".rcard").forEach(c => {
-      const r = D.readings.find(x => x.place === c.dataset.place);
+      const r = all.find(x => x.place === c.dataset.place);
       c.querySelector(".rctl").prepend(window.RicciSpeak.recorder(r.zh, ctx, true));
       c.querySelector(".rshow").onclick = () => c.classList.toggle("py");
       c.querySelector(".rmean").onclick = () => c.classList.toggle("mean");
