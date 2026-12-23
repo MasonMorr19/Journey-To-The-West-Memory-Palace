@@ -59,7 +59,8 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   the hundred maxims Ricci wrote in Chinese at Nanchang in 1595, in his own classical Chinese, with our own
   plain English, pinyin, a recorder and tap-to-hear. Maxim 10 says friendship takes harmony 和 as its root,
   and maxim 99 turns an enemy into a friend through kindness. The Chinese (1595) is free to use; it was typed
-  from page images of a modern edition and is marked ⚠️ until checked against a second copy
+  from page images of a modern edition and checked against Wikisource (11 of 12 exact; maxim 27 has a
+  one-character variant, noted)
   ([`data/friendship.json`](data/friendship.json)). No modern translation is copied.
 - **🧱 Build room** (造句 *zàojù*, make a sentence): rebuild each reading from its words. **排 Arrange**:
   the word tiles come shuffled; listen (🔊, 🐢) or follow the meaning and tap them into order; a slip marks
