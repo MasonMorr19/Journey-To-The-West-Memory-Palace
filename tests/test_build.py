@@ -6,6 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build_data  # noqa: E402
+import make_audio  # noqa: E402
 
 
 class Pinyin(unittest.TestCase):
@@ -38,6 +39,18 @@ class Readings(unittest.TestCase):
     def test_proper_noun_and_punctuation(self):
         self.assertEqual(build_data.resolve("羅馬", self.ced)["py"], "Luó mǎ")
         self.assertTrue(build_data.resolve("，", self.ced)["punct"])
+
+
+class Clips(unittest.TestCase):
+    def test_names_are_short_and_unique(self):
+        names = [make_audio.clip_name(t[0]) for t in make_audio.items()]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertLess(max(map(len, names)), 145)
+
+    def test_every_maxim_has_a_clip(self):
+        index = (ROOT / "web" / "data" / "audio-index.js").read_text(encoding="utf-8")
+        for r in json.loads((ROOT / "data" / "friendship.json").read_text(encoding="utf-8"))["maxims"]:
+            self.assertIn(json.dumps("".join(t.split("|")[0] for t in r["zh"].split()), ensure_ascii=False), index)
 
 
 class Palace(unittest.TestCase):

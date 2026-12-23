@@ -110,6 +110,7 @@ def readings(ced, heads, name="readings.json", key="readings"):
         out.append({
             "place": r.get("place", f"f{r.get('n')}"), "n": r.get("n"), "zh": "".join(t["w"] for t in toks), "tokens": toks, "en": r["en"],
             "py": " ".join(t["py"] for t in toks if not t.get("punct")),
+            **({"thread": r["thread"]} if "thread" in r else {}),
             "note": r.get("note", ""), "source": r.get("source", ""), "native_check": r.get("native_check", False),
         })
     return out
@@ -180,6 +181,7 @@ def build():
         "words": words,
         "readings": readings(ced, set(heads)),
         "friendship": readings(ced, set(heads), "friendship.json", "maxims"),
+        "threads": json.loads((ROOT / "data" / "friendship.json").read_text(encoding="utf-8"))["threads"],
         "sources": {
             "strokes": "hanzi-writer-data 2.0.1 (Make Me a Hanzi graphics, Arphic Public License)",
             "parts": "Make Me a Hanzi dictionary.txt (LGPL-3.0), with corrections in data/overrides.json",

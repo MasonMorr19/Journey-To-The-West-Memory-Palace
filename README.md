@@ -55,12 +55,14 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   *🏮 Ready only* shows the readings whose station characters you have all lit. Each card has the
   same recorder. The sentences are our own (data/readings.json) and are marked ⚠️ until a native
   speaker has read them; history notes cite Spence (1984).
-- **🤝 交友論 On Friendship** (a shelf in the Read room, and a button on the Nanchang stations): twelve of
-  the hundred maxims Ricci wrote in Chinese at Nanchang in 1595, in his own classical Chinese, with our own
-  plain English, pinyin, a recorder and tap-to-hear. Maxim 10 says friendship takes harmony 和 as its root,
-  and maxim 99 turns an enemy into a friend through kindness. The Chinese (1595) is free to use; it was typed
-  from page images of a modern edition and checked against Wikisource (11 of 12 exact; maxim 27 has a
-  one-character variant, noted)
+- **🤝 交友論 On Friendship** (a shelf in the Read room): forty-two of the hundred maxims Ricci wrote in
+  Chinese at Nanchang in 1595, in his own classical Chinese, with our own plain English, pinyin, a recorder and
+  tap-to-hear. They run in six threads, our grouping and not his order: **一心** one heart, **信** trust and plain
+  words, **助** helping hands, **寶** a treasure, **久** old friends, and last **和** harmony and peace, which closes on
+  maxim 99, turning an enemy into a friend through kindness.
+  **🧵 Threaded through the palace:** 19 stations (和, 友, 樂, 學, 星, 家, 門 ...) show Ricci's own line with their
+  character in red; click it to open that maxim in the Read room. The Chinese (1595) is free to use; it was typed from
+  page images of a modern edition and checked against Wikisource (38 of 42 exact; the four variants are noted)
   ([`data/friendship.json`](data/friendship.json)). No modern translation is copied.
 - **🧱 Build room** (造句 *zàojù*, make a sentence): rebuild each reading from its words. **排 Arrange**:
   the word tiles come shuffled; listen (🔊, 🐢) or follow the meaning and tap them into order; a slip marks
@@ -86,7 +88,7 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
 - **Recorded voices:** on the PC run `make_audio.bat` or `make_audio.ps1` (needs internet once; installs gTTS and edge-tts).
   The default voice is **Google's** Chinese voice (`--voice google`, Taiwan Mandarin; `google-cn` for mainland),
   which is reliable for pronunciation; Microsoft voices are optional extras.
-  It records all 79 characters, 79 words the 26 readings and the 12 On Friendship maxims into `web/audio/` and lists them in
+  It records all 79 characters, 79 words the 26 readings and the 42 On Friendship maxims into `web/audio/` and lists them in
   `web/data/audio-index.js`; choose the voice in the box at the top
   (`--voice yunxi` male, `--voice hsiaochen` Taiwan, `--voice all`). After recording, run
   `python tools/build_single.py` so the phone copy carries the clips too. Characters with two readings

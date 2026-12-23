@@ -202,6 +202,9 @@ select option{background:#2b1b14;color:#f1ead9}
 .rec.compact button{padding:.3rem .55rem}
 .rec.compact .r-msg{order:9}
 .shelves{margin:-.3rem 0 .8rem}
+.thread{grid-column:1/-1;margin:.6rem 0 0;color:var(--gold,#d9a441)}.thread span{font-weight:400;opacity:.8}
+.mx{display:block;width:100%;text-align:left;margin:.35rem 0;white-space:normal}.mx b{display:block;font-weight:400;font-size:1.25em;line-height:1.5}.mx i{font-style:normal;color:#b3261e}.mx span{display:block;opacity:.8}
+.rcard.focus{outline:3px solid #b3261e}
 .fintro{margin:-.2rem 0 .9rem;font-size:1rem;max-width:70rem}
 .rnote{font-size:.9rem;color:var(--soft);margin-top:.4rem}
 .rnote summary{cursor:pointer}
@@ -369,6 +372,7 @@ function drawCard() {
     if (!others.length) return "";
     return `<div class="family">${x} is also in: ${others.map(y => chip(ST.findIndex(t => t.char === y))).join(" ")}</div>`;
   }).join("");
+  const maxims = RicciRead.maximsFor(s.char);
   $("card").innerHTML = stepsHtml(s) + `<div class="cols3 station"><div>
   <div class="top">
     <div id="writer" style="width:${CARD}px;height:${CARD}px" title="Click to watch the strokes"></div>
@@ -395,6 +399,7 @@ function drawCard() {
   <div class="section" style="margin-top:0"><h4>WORD</h4>
     <div class="word">${esc(s.word)}<span class="py">${toned(w.pinyin)}</span> <button id="hearw">🔊</button><span class="en">${esc(w.en)}${w.simplified !== s.word ? " · simplified " + esc(w.simplified) : ""}</span></div>
   </div>
+  ${maxims.length ? `<div class="section"><h4>🧵 RICCI ON FRIENDSHIP · ${s.char}</h4>${maxims.slice(0, 2).map(r => `<button class="mx" data-n="${r.n}"><b>${esc(r.zh).replaceAll(s.char, `<i>${s.char}</i>`)}</b><span>${esc(r.en)}</span></button>`).join("")}${maxims.length > 2 ? `<div class="note">and ${maxims.length - 2} more in 交友論</div>` : ""}</div>` : ""}
   ${s.place === "nanchang" ? `<div class="section"><button id="tofriend">🤝 Read Ricci's 交友論 On Friendship, written here in 1595</button></div>` : ""}
   <div class="section note">Source: ${esc(s.source)} ${s.verify ? '<span class="verify">⚠️ still to verify</span>' : ""}<br>${esc(p.note)}</div></div></div>`;
   writer = HanziWriter.create("writer", s.char, {
@@ -411,6 +416,7 @@ function drawCard() {
   $("auto").onclick = toggleAuto;
   $("towrite").onclick = () => setView("write");
   if ($("tofriend")) $("tofriend").onclick = () => { RicciRead.shelf("friend"); setView("read"); };
+  $("card").querySelectorAll(".mx").forEach(el => el.onclick = () => { RicciRead.maxim(+el.dataset.n); setView("read"); });
   $("card").querySelectorAll(".part").forEach(el => el.onclick = () => { say(el.dataset.ch); });
   $("card").querySelectorAll(".family .chip").forEach(el => el.onclick = () => go(+el.dataset.i));
 }
