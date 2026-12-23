@@ -1,0 +1,17 @@
+{
+  "about": "Twelve of the hundred maxims in Ricci's 交友論 On Friendship (Nanchang, 1595), his first book in Chinese, written for a prince of the Ming house. The Chinese is Ricci's own, from 1595, and free to use; it was transcribed by hand from the page images of a modern edition, so each line is marked to check against a second copy. The English is our own plain rendering, not a published translation. Words are split by spaces, as in readings.json.",
+  "maxims": [
+    {"n": 1, "zh": "吾 友 非 他 ， 即 我 之 半 ， 乃 第二 我 也 ： 故 當|dang1 視 友 如 己 焉 。", "en": "My friend is no stranger: he is half of me, a second self. So I should see my friend as I see myself."},
+    {"n": 2, "zh": "友 之 與|yu3 我 ， 雖 有 二 身 ， 二 身 之 內 ， 其 心 一 而已 。", "en": "My friend and I have two bodies, but inside the two there is only one heart."},
+    {"n": 3, "zh": "相|xiang1 須 相|xiang1 佑 ， 為|wei2 結|jie2 友 之 由 。", "en": "We need each other and help each other: that is why we become friends."},
+    {"n": 7, "zh": "交友 之 先 宜 察 ， 交友 之 後 宜 信 。", "en": "Before you make a friend, look carefully; after you have made one, trust."},
+    {"n": 10, "zh": "友 與|yu3 仇|chou2 ， 如 樂|yue4 與|yu3 鬧 ， 皆 以 和|he2 否|fou3 辨 之 耳 ， 故 友 以 和|he2 為|wei2 本 焉 。", "en": "A friend and an enemy are like music and noise: you tell them apart by harmony. So friendship has harmony (和) as its root.", "note": "The first half only; Ricci goes on to say that harmony makes small things grow and quarrels ruin great ones."},
+    {"n": 18, "zh": "德 志 相|xiang1 似|si4 ， 其 友 始 固 。", "en": "When two people's virtue and aims are alike, their friendship starts to hold firm."},
+    {"n": 27, "zh": "爾 為|wei2 吾 之 真 友 ， 則 愛 我 以 情 ， 不 愛 我 以 物 也 。", "en": "If you are my true friend, you love me for my heart, not for my things."},
+    {"n": 29, "zh": "友 之 物 皆 與|yu3 共 。", "en": "Whatever a friend has is shared."},
+    {"n": 32, "zh": "友 之 樂|le4 多 於|yu2 義 ， 不 可|ke3 久 友 也 。", "en": "A friendship with more fun than right in it cannot last."},
+    {"n": 40, "zh": "多 有 密 友 ， 便|bian4 無|wu2 密 友 也 。", "en": "Have many close friends, and you have no close friend."},
+    {"n": 99, "zh": "賢 曰 ： 不如 惠 友 而 用 恩 俾 仇|chou2 為|wei2 友 也 。", "en": "The wise man said: better to be good to your friends, and use kindness to turn an enemy into a friend.", "note": "A king of the West (客力所) said the way to rule was to reward friends and repay enemies; a wise man answered with this line."},
+    {"n": 100, "zh": "或 人 問 之 曰 ： 夫子 何 物 願 獲 如 其 子|zi3 之 多 耶|ye2 ？ 曰 ： 忠 友 也 。", "en": "Someone asked him: what would you wish to have as many of as its seeds? He said: loyal friends.", "note": "Ricci's last maxim: an ancient (墨臥皮) breaks open a large pomegranate; 子 here means its seeds. The book is signed 萬曆二十三年 (1595) 利瑪竇."}
+  ]
+}
