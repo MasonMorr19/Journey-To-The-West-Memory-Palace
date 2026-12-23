@@ -12,6 +12,7 @@ that has only the reading we want (SAY_AS), so 樂 is heard as yuè, not lè.
 """
 import argparse
 import asyncio
+import hashlib
 import json
 import pathlib
 
@@ -27,6 +28,9 @@ SAY_AS = {"樂": "岳", "長": "常", "地": "弟", "要": "藥", "和": "河", 
 
 
 def clip_name(text):
+    """The characters' own codes; a long line gets a short hash, or its path would be too long for Windows."""
+    if len(text) > 28:
+        return "t_" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
     return "-".join(f"{ord(c):x}" for c in text)
 
 
@@ -53,11 +57,12 @@ def items():
 def write_index():
     index = {}
     base = ROOT / "web" / "audio"
+    names = {clip_name(t[0]): t[0] for t in items()}
     for vdir in sorted(p for p in base.glob("*") if p.is_dir()):
         clips = {}
         for f in sorted(vdir.glob("*.mp3")):
             try:
-                text = "".join(chr(int(h, 16)) for h in f.stem.split("-"))
+                text = names.get(f.stem) or "".join(chr(int(h, 16)) for h in f.stem.split("-"))
             except ValueError:
                 continue
             clips[text] = f"audio/{vdir.name}/{f.name}"
