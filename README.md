@@ -62,7 +62,7 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   maxim 99, turning an enemy into a friend through kindness.
   **🧵 Threaded through the palace:** 19 stations (和, 友, 樂, 學, 星, 家, 門 ...) show Ricci's own line with their
   character in red; click it to open that maxim in the Read room. The Chinese (1595) is free to use; it was typed from
-  page images of a modern edition and is marked ⚠️ until checked against a second copy
+  page images of a modern edition and checked against Wikisource (38 of 42 exact; the four variants are noted)
   ([`data/friendship.json`](data/friendship.json)). No modern translation is copied.
 - **🧱 Build room** (造句 *zàojù*, make a sentence): rebuild each reading from its words. **排 Arrange**:
   the word tiles come shuffled; listen (🔊, 🐢) or follow the meaning and tap them into order; a slip marks
