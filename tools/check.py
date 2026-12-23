@@ -64,8 +64,14 @@ def main():
     check("reading pinyin: one syllable per character", not badpy, badpy)
     check("readings end on 和平 (peace)", bool(rd) and rd[-1]["zh"].rstrip("。").endswith("和平"))
     fr = d.get("friendship", [])
-    check("On Friendship: 12 maxims, one syllable per character", len(fr) == 12 and all(han(r["zh"]) == len(r["py"].split()) for r in fr), f"{len(fr)} maxims")
+    check("On Friendship: 42 different maxims, one syllable per character", len({r["n"] for r in fr}) == len(fr) == 42 and all(han(r["zh"]) == len(r["py"].split()) for r in fr), f"{len(fr)} maxims")
     check("On Friendship keeps harmony as the root (maxim 10)", any(r["n"] == 10 and "以和為本" in r["zh"] for r in fr))
+    ids = [t["id"] for t in d.get("threads", [])]
+    order = [ids.index(r["thread"]) for r in fr if r.get("thread") in ids]
+    check("friendship threads: every maxim in one, in order, ending on peace",
+          len(order) == len(fr) and order == sorted(order) and len(set(order)) == len(ids) and ids[-1:] == ["peace"])
+    threaded = [c for c in heads if any(c in r["zh"] for r in fr)]
+    check("friendship reaches at least 19 stations", len(threaded) >= 19, f"{len(threaded)}: {''.join(threaded)}")
     nat = sum(1 for r in rd if not r["native_check"])
     rows.append(("readings waiting for a native speaker check ⚠️", True, f"{nat} of {len(rd)}"))
     pending = [f"{s['n']} {s['char']}" for s in st if s["verify"]]

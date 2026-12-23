@@ -39,6 +39,13 @@
   }
 
   R.shelf = v => { shelf = v; };
+  let focus = 0; // a maxim to scroll to, set from a station card
+  R.maxim = n => { shelf = "friend"; only = false; focus = n; };
+  // Ricci's own lines that use a station's character, shortest first
+  R.maximsFor = ch => (D.friendship || []).filter(r => r.zh.includes(ch)).sort((a, b) => a.zh.length - b.zh.length || a.n - b.n);
+  const cards = (list, ctx, friend) => !friend ? list.map(r => card(r, ctx)).join("")
+    : (D.threads || []).map(t => { const l = list.filter(r => r.thread === t.id);
+      return l.length ? `<h3 class="thread">🧵 ${esc(t.zh)} <span>${esc(t.en)}</span></h3>` + l.map(r => card(r, ctx)).join("") : ""; }).join("");
   R.draw = function (el, ctx) {
     const lit = ctx.prog().lit;
     const all = SHELF(), friend = shelf === "friend";
@@ -48,9 +55,9 @@
       <span class="wbar"><button id="rnone" class="${show === "none" ? "on" : ""}">Characters only</button><button id="rpy" class="${show === "py" ? "on" : ""}">+ Pinyin</button><button id="rall" class="${show === "all" ? "on" : ""}">+ Meaning</button>
       <button id="ronly" class="${only ? "on" : ""}">🏮 Ready only (${nReady})</button></span></div>
       <div class="wbar shelves"><button id="sRoad" class="${friend ? "" : "on"}">🛤 我們的路 Our road</button><button id="sFriend" class="${friend ? "on" : ""}">🤝 交友論 Ricci's On Friendship</button></div>
-      ${friend ? '<div class="note fintro">Ricci wrote 交友論, his first book in Chinese, in Nanchang in 1595 for a prince of the Ming house: a hundred short sayings on friendship. Here are twelve, in his own classical Chinese (文言), with our own plain English. Classical Chinese is terse: one character often does the work of a modern two-character word (友 for 朋友). <span class="verify">⚠️ Typed from page images of a modern edition; still to check against a second copy.</span></div>'
+      ${friend ? `<div class="note fintro">Ricci wrote 交友論, his first book in Chinese, in Nanchang in 1595 for a prince of the Ming house: a hundred short sayings on friendship. Here are ${all.length} of them, in his own classical Chinese (文言), with our own plain English. The six threads are our grouping, not his order; they end on peace. Classical Chinese is terse: one character often does the work of a modern two-character word (友 for 朋友). <span class="verify">⚠️ Typed from page images of a modern edition; still to check against a second copy.</span></div>`
         : (D.readings || []).some(r => !r.native_check) ? '<div class="verify" style="width:100%;margin:-.4rem 0 .8rem">⚠️ These sentences are our own, written for the palace; a native speaker check is welcome.</div>' : ""}
-      <div class="rgrid show-${show}">${list.map(r => card(r, ctx)).join("") || '<p class="hint">No reading is ready yet: light the lanterns of a place first (walk its stations).</p>'}</div>`;
+      <div class="rgrid show-${show}">${cards(list, ctx, friend) || '<p class="hint">No reading is ready yet: light the lanterns of a place first (walk its stations).</p>'}</div>`;
     const redraw = () => R.draw(el, ctx);
     el.querySelector("#rnone").onclick = () => { show = "none"; redraw(); };
     el.querySelector("#rpy").onclick = () => { show = "py"; redraw(); };
@@ -71,6 +78,10 @@
         c.querySelector(".rgloss").innerHTML = `<b>${esc(t.w)}</b> ${ctx.toned(t.py)} · ${esc(t.en)}`;
       });
     });
+    if (focus) {
+      const f = el.querySelector(`.rcard[data-place="f${focus}"]`); focus = 0;
+      if (f) { f.classList.add("mean", "py", "focus"); if (f.scrollIntoView) f.scrollIntoView({block: "center"}); return; }
+    }
     const here = el.querySelector(".rcard.here");
     if (here && here.scrollIntoView && ctx.scroll) here.scrollIntoView({block: "nearest"});
   };
