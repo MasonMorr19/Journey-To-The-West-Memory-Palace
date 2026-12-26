@@ -218,9 +218,19 @@ select option{background:#2b1b14;color:#f1ead9}
 .bpool{display:flex;flex-wrap:wrap}
 .bline{font-size:2.1rem;line-height:1.5;margin-bottom:.6rem}
 .bgap{display:inline-block;min-width:2.2em;text-align:center;border-bottom:3px solid var(--seal);color:var(--gold)}
+/* 🍵 Review room */
+.revcard,.revdone{max-width:46rem;margin:0 auto;scroll-margin-top:5.5rem}
+.revbar{width:100%;margin-bottom:1rem}
+.revask{color:var(--soft);font-size:1.1rem;margin-bottom:.4rem}
+.revans{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}
+.shelves5{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.shelf{border:1px solid var(--line);border-radius:.6rem;padding:.6rem .8rem;background:rgba(217,168,69,calc(var(--glow)*.3))}
+.shelf b{display:block;font-weight:normal;font-size:1rem;margin-bottom:.4rem}
+.shelf .chip{font-family:inherit;color:var(--ink)}
+#mReview.ready::after{content:"";position:absolute;top:.35rem;right:.35rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
 /* 🗺 Story room: the map takes the place of the road list */
-.story .shell{grid-template-columns:7rem minmax(0,1fr)}
-.story .roadwrap{display:none}
+.noroad .shell{grid-template-columns:7rem minmax(0,1fr)}
+.noroad .roadwrap{display:none}
 .storygrid{display:grid;gap:1.2rem;align-items:start}
 .mapside{position:relative;min-width:0}
 #storymap{height:46vh;min-height:300px;border:2px solid var(--gold);border-radius:.6rem;background:#1b2a31;font:inherit;z-index:0}
@@ -254,7 +264,7 @@ select option{background:#2b1b14;color:#f1ead9}
  .step .num{width:1.5rem;height:1.5rem;line-height:1.4rem;font-size:.85rem}
  .steps .stepnote{grid-column:1/-1}
  #road .place{padding-bottom:.5rem}
- .story .shell{grid-template-columns:minmax(0,1fr)}
+ .noroad .shell{grid-template-columns:minmax(0,1fr)}
  .mapside{position:sticky;top:0;z-index:4}
  #storymap{height:36vh;min-height:220px}
  #storypanel{scroll-margin-top:calc(max(36vh,220px) + 1rem)}
@@ -283,6 +293,7 @@ select option{background:#2b1b14;color:#f1ead9}
     <button id="mHear"><span class="ic">👂</span><span class="lb">Hear</span></button>
     <button id="mSpeak"><span class="ic">🗣</span><span class="lb">Speak</span></button>
     <button id="mBuild"><span class="ic">🧱</span><span class="lb">Build</span></button>
+    <button id="mReview"><span class="ic">🍵</span><span class="lb">Review</span></button>
     <div class="grp">用 Use</div>
     <button id="mRead"><span class="ic">📖</span><span class="lb">Read</span></button>
     <button id="mStory"><span class="ic">🗺</span><span class="lb">Story</span></button>
@@ -302,6 +313,7 @@ select option{background:#2b1b14;color:#f1ead9}
 <script src="read.js"></script>
 <script src="build.js"></script>
 <script src="story.js"></script>
+<script src="review.js"></script>
 <script>
 "use strict";
 const D = window.RICCI_DATA;
@@ -392,6 +404,7 @@ function drawRoad() {
   $("road").innerHTML = h;
   $("road").querySelectorAll(".chip").forEach(el => el.onclick = () => go(+el.dataset.i));
   const lit = Object.keys(prog.lit).length;
+  $("mReview").classList.toggle("ready", RicciReview.ready(prog).length > 0);
   const wr = Object.keys(prog.written || {}).length;
   const sp = Object.keys(prog.spoke || {}).length, rd = Object.keys(prog.read || {}).length;
   $("lbar").style.width = (100 * lit / ST.length).toFixed(1) + "%";
@@ -501,14 +514,15 @@ const fit = (max, margin) => Math.max(180, Math.min(max, (window.innerWidth || 1
 const CARD = fit(260, 70);
 function setView(v) {
   if (view === "story") RicciStory.leave();
-  if (v === "story" && autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-  document.body.classList.toggle("story", v === "story");
-  view = v; ["Walk","Hear","Write","Speak","Read","Build","Story"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
+  if ((v === "story" || v === "review") && autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  document.body.classList.toggle("noroad", v === "story" || v === "review"); // Story has its map; in Review the road would show the answers
+  view = v; ["Walk","Hear","Write","Speak","Read","Build","Story","Review"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
   if (v === "hear") RicciHear.draw($("card"), say, i => { setView("walk"); go(i); });
   else if (v === "write") RicciWrite.draw($("card"), WCTX);
   else if (v === "speak") RicciSpeak.draw($("card"), SCTX);
   else if (v === "read") { RicciRead.draw($("card"), SCTX); SCTX.scroll = false; }
   else if (v === "build") RicciBuild.draw($("card"), SCTX);
+  else if (v === "review") RicciReview.draw($("card"), SCTX);
   else if (v === "story") RicciStory.draw($("card"), SCTX);
   else drawCard();
 }
@@ -523,9 +537,11 @@ const SCTX = {
   go: i => { setView("walk"); go(i); },
   spoke: (text, close) => { if (!close) return; prog.spoke = prog.spoke || {}; prog.spoke[text] = (prog.spoke[text] || 0) + 1; save(); drawRoad(); },
   builtIt: place => { prog.built = prog.built || {}; prog.built[place] = (prog.built[place] || 0) + 1; save(); drawRoad(); },
+  reviewed: (ch, e) => { prog.review = prog.review || {}; prog.review[ch] = e; save(); drawRoad(); },
   storyAt: id => { prog.story = id; save(); },
   readIt: place => { prog.read = prog.read || {}; prog.read[place] = (prog.read[place] || 0) + 1; save(); drawRoad(); }
 };
+$("mReview").onclick = () => { $("mReview").blur(); setView("review"); }; // so Space reaches the card
 $("mStory").onclick = () => setView("story");
 $("mBuild").onclick = () => setView("build");
 $("mSpeak").onclick = () => setView("speak"); $("mRead").onclick = () => { SCTX.scroll = true; setView("read"); };
@@ -537,6 +553,7 @@ $("mWalk").onclick = () => setView("walk"); $("mHear").onclick = () => setView("
   $("voice").onchange = () => { voiceKey = $("voice").value; prog.voice = voiceKey; save(); };
 })();
 function go(i) {
+  if (!prog.lit[ST[i].n]) RicciReview.start(prog, ST[i].char);
   cur = i; prog.cur = i; prog.lit[ST[i].n] = 1; save();
   drawRoad();
   if (view === "write") RicciWrite.draw($("card"), WCTX);
@@ -570,6 +587,7 @@ $("roadBtn").onclick = () => {
 };
 $("w0").onclick = () => setWalk(0); $("w1").onclick = () => setWalk(1); $("w2").onclick = () => setWalk(2);
 document.addEventListener("keydown", e => {
+  if (view === "review") { RicciReview.key(e); return; }
   if (view === "story") { if (e.key === "ArrowRight") RicciStory.step(SCTX, 1); else if (e.key === "ArrowLeft") RicciStory.step(SCTX, -1); return; }
   if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
   else if (e.key === " ") { e.preventDefault(); writer && writer.animateCharacter(); }

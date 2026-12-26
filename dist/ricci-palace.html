@@ -881,9 +881,19 @@ select option{background:#2b1b14;color:#f1ead9}
 .bpool{display:flex;flex-wrap:wrap}
 .bline{font-size:2.1rem;line-height:1.5;margin-bottom:.6rem}
 .bgap{display:inline-block;min-width:2.2em;text-align:center;border-bottom:3px solid var(--seal);color:var(--gold)}
+/* 🍵 Review room */
+.revcard,.revdone{max-width:46rem;margin:0 auto;scroll-margin-top:5.5rem}
+.revbar{width:100%;margin-bottom:1rem}
+.revask{color:var(--soft);font-size:1.1rem;margin-bottom:.4rem}
+.revans{border-top:1px solid var(--line);margin-top:1rem;padding-top:.6rem}
+.shelves5{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr))}
+.shelf{border:1px solid var(--line);border-radius:.6rem;padding:.6rem .8rem;background:rgba(217,168,69,calc(var(--glow)*.3))}
+.shelf b{display:block;font-weight:normal;font-size:1rem;margin-bottom:.4rem}
+.shelf .chip{font-family:inherit;color:var(--ink)}
+#mReview.ready::after{content:"";position:absolute;top:.35rem;right:.35rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
 /* 🗺 Story room: the map takes the place of the road list */
-.story .shell{grid-template-columns:7rem minmax(0,1fr)}
-.story .roadwrap{display:none}
+.noroad .shell{grid-template-columns:7rem minmax(0,1fr)}
+.noroad .roadwrap{display:none}
 .storygrid{display:grid;gap:1.2rem;align-items:start}
 .mapside{position:relative;min-width:0}
 #storymap{height:46vh;min-height:300px;border:2px solid var(--gold);border-radius:.6rem;background:#1b2a31;font:inherit;z-index:0}
@@ -917,7 +927,7 @@ select option{background:#2b1b14;color:#f1ead9}
  .step .num{width:1.5rem;height:1.5rem;line-height:1.4rem;font-size:.85rem}
  .steps .stepnote{grid-column:1/-1}
  #road .place{padding-bottom:.5rem}
- .story .shell{grid-template-columns:minmax(0,1fr)}
+ .noroad .shell{grid-template-columns:minmax(0,1fr)}
  .mapside{position:sticky;top:0;z-index:4}
  #storymap{height:36vh;min-height:220px}
  #storypanel{scroll-margin-top:calc(max(36vh,220px) + 1rem)}
@@ -946,6 +956,7 @@ select option{background:#2b1b14;color:#f1ead9}
     <button id="mHear"><span class="ic">👂</span><span class="lb">Hear</span></button>
     <button id="mSpeak"><span class="ic">🗣</span><span class="lb">Speak</span></button>
     <button id="mBuild"><span class="ic">🧱</span><span class="lb">Build</span></button>
+    <button id="mReview"><span class="ic">🍵</span><span class="lb">Review</span></button>
     <div class="grp">用 Use</div>
     <button id="mRead"><span class="ic">📖</span><span class="lb">Read</span></button>
     <button id="mStory"><span class="ic">🗺</span><span class="lb">Story</span></button>
@@ -1635,6 +1646,109 @@ window.RICCI_MAP={"chapters":[{"id":"macerata","part":"ricci","places":["macerat
 })();
 
 </script>
+<script>/* review.js */
+// 🍵 Review room: 溫習 wēnxí, "warm up what you learned". 溫故而知新 (Analects 2.11).
+// A character comes back after 1, 2, 4, 8, then every 16 days. Forgetting sends it back to 1.
+// You judge yourself. A round is ten at most, taken in road order; what waits longer just waits.
+"use strict";
+(function () {
+  const D = window.RICCI_DATA, ST = D.stations;
+  const R = window.RicciReview = {};
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const PL = Object.fromEntries(D.places.map(p => [p.id, p]));
+  const GAPS = R.GAPS = [1, 2, 4, 8, 16], ROUND = 10;
+  const today = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+  let round = null, shown = false, hint = false, slips = 0, total = 0, day = 0;
+
+  // prog.review[char] = {s: step in GAPS (-1 = start over), due: day number}
+  R.start = (prog, ch) => { prog.review = prog.review || {}; if (!prog.review[ch]) prog.review[ch] = {s: 0, due: today() + GAPS[0]}; };
+  R.grade = (e, ok, now) => {
+    if (!ok) return {s: -1, due: now};
+    const s = Math.min((e ? e.s : -1) + 1, GAPS.length - 1);
+    return {s, due: now + GAPS[s]};
+  };
+  // characters lit before this room existed have no entry yet: they are ready now
+  const met = prog => ST.map((s, i) => i).filter(i => prog.lit[ST[i].n]);
+  const entry = (prog, i) => (prog.review || {})[ST[i].char];
+  const dueOf = (prog, i) => { const e = entry(prog, i); return e ? e.due : 0; };
+  R.ready = prog => met(prog).filter(i => dueOf(prog, i) <= today());
+
+  function begin(prog) {
+    round = R.ready(prog).sort((a, b) => dueOf(prog, a) - dueOf(prog, b) || a - b).slice(0, ROUND).sort((a, b) => a - b);
+    total = round.length; slips = 0; shown = hint = false; day = today();
+  }
+
+  // the question changes as the character settles: see it, then hear it, then find it in its place
+  const face = (prog, i) => { const e = entry(prog, i); return ["see", "hear", "place"][Math.max(0, e ? e.s : 0) % 3]; };
+
+  function shelves(prog) {
+    const at = GAPS.map(() => []);
+    met(prog).forEach(i => { const e = entry(prog, i); at[Math.max(0, e ? e.s : 0)].push(i); });
+    return `<div class="section"><h4>YOUR LANTERNS · the longer the gap, the steadier the light</h4>
+      <div class="shelves5">${at.map((l, k) => `<div class="shelf" style="--glow:${(k + 1) / 5}"><b>🏮 ${GAPS[k]} day${k ? "s" : ""}</b><div class="chips">${l.map(i => `<button class="chip lit" data-i="${i}" title="${esc(ST[i].gloss)}">${ST[i].char}</button>`).join("") || '<span class="hint">none yet</span>'}</div></div>`).join("")}</div></div>`;
+  }
+
+  function rest(el, ctx) {
+    const prog = ctx.prog(), known = met(prog), more = R.ready(prog).length;
+    const next = known.length ? Math.min(...known.map(i => dueOf(prog, i))) - today() : 0;
+    const msg = total ? `🍵 Round done: ${total} character${total > 1 ? "s" : ""} warmed${slips ? `, ${slips} to meet again tomorrow` : ""}.` : "🍵 Nothing to warm up today.";
+    el.innerHTML = head() + `<div class="revdone"><div class="gloss">${msg}</div>
+      <p class="hint">${more ? "More are ready if you feel like it. They will also wait." : next === 1 ? "The next ones come back tomorrow. Walk on and light new lanterns." : `The next ones come back in ${next} days. Walk on and light new lanterns.`}</p>
+      <div class="controls">${more ? '<button id="rvMore" class="on">Another round</button>' : ""}<button id="rvWalk">🏛 Back to the palace</button></div></div>` + shelves(prog);
+    if (more) el.querySelector("#rvMore").onclick = () => { begin(prog); R.draw(el, ctx); };
+    el.querySelector("#rvWalk").onclick = () => ctx.go(ctx.cur());
+    chips(el, ctx);
+  }
+  const chips = (el, ctx) => el.querySelectorAll(".chip").forEach(b => b.onclick = () => ctx.go(+b.dataset.i));
+  const head = () => `<div class="speakhead"><b>🍵 溫習 Review</b> <span class="hint">溫故而知新: warm up the old, and you learn the new.</span></div>`;
+
+  function rate(el, ctx, ok) {
+    const prog = ctx.prog(), i = round.shift(), ch = ST[i].char, e = entry(prog, i);
+    if (!ok) { round.push(i); if (!e || e.s !== -1 || e.due !== today()) slips++; }
+    ctx.reviewed(ch, R.grade(e, ok, today()));
+    shown = hint = false; R.draw(el, ctx);
+    const top = el.querySelector(".revcard,.revdone"); // the next card starts at its question
+    if (top.getBoundingClientRect().top < parseFloat(getComputedStyle(top).scrollMarginTop)) top.scrollIntoView();
+  }
+
+  R.draw = function (el, ctx) {
+    const prog = ctx.prog();
+    if (!round || day !== today() || (!round.length && !total)) begin(prog);
+    if (!round.length) { rest(el, ctx); return; }
+    const i = round[0], s = ST[i], p = PL[s.place], f = face(prog, i), w = D.words[s.word];
+    const where = `${esc(p.zh)} ${esc(p.en)} · ${esc(s.hook)}`;
+    const ask = {
+      see: `<div class="revask">Say it aloud. What does it mean?</div><div class="sbig">${s.char}</div>`,
+      hear: `<div class="revask">Listen. Which character is it? Write it with your finger.</div><div class="reading">${ctx.toned(s.reading)}</div><button id="rvPlay">🔊 Hear</button>`,
+      place: `<div class="revask">Stand in the palace. Which character waits here? Write it with your finger.</div><div class="gloss">${where}</div><div class="reading small">${esc(s.gloss)}</div>`
+    }[f];
+    const picture = f === "see" ? s.picture : s.picture.replaceAll(s.char, "？");
+    el.innerHTML = head() + `<div class="revcard">
+      <div class="lbar revbar" role="progressbar" aria-label="This round" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${total - round.length}"><i style="width:${100 * (total - round.length) / total}%"></i></div>
+      ${ask}
+      ${shown ? `<div class="revans">${f === "see" ? "" : `<div class="sbig">${s.char}</div>`}
+          <div class="reading">${ctx.toned(s.reading)} <button id="rvSay">🔊</button></div><div class="gloss">${esc(s.gloss)}</div>
+          <div class="controls"><button id="rvNo" class="big">再 Again</button><button id="rvYes" class="big on">記得 I remembered</button></div>
+          <div class="word">${esc(s.word)}<span class="py">${ctx.toned(w.pinyin)}</span><span class="en">${esc(w.en)}</span></div>
+          <div class="hint">${where}</div><div class="picture">${esc(s.picture)}</div></div>`
+      : `${hint ? `<div class="picture">${f === "see" ? where + "<br>" : ""}${esc(picture)}</div>` : ""}
+        <div class="controls"><button id="rvShow" class="big on">Show me</button>${hint ? "" : '<button id="rvHint" class="big">🏛 Walk there (hint)</button>'}</div>`}
+      </div>`;
+    const on = (id, fn) => { const b = el.querySelector(id); if (b) b.onclick = fn; };
+    on("#rvPlay", () => ctx.say(s.char)); on("#rvSay", () => ctx.say(s.char));
+    on("#rvHint", () => { hint = true; R.draw(el, ctx); });
+    on("#rvShow", () => { shown = true; R.draw(el, ctx); ctx.say(s.char); });
+    on("#rvNo", () => rate(el, ctx, false)); on("#rvYes", () => rate(el, ctx, true));
+  };
+  // Space shows the answer; then 1 = again, 2 = remembered
+  R.key = e => {
+    const press = id => { const b = document.querySelector(id); if (b) { e.preventDefault(); b.click(); } };
+    if (e.key === " " && !e.target.closest("button,select")) press("#rvShow");
+    else if (e.key === "1") press("#rvNo"); else if (e.key === "2") press("#rvYes");
+  };
+})();
+
+</script>
 <script>
 "use strict";
 const D = window.RICCI_DATA;
@@ -1725,6 +1839,7 @@ function drawRoad() {
   $("road").innerHTML = h;
   $("road").querySelectorAll(".chip").forEach(el => el.onclick = () => go(+el.dataset.i));
   const lit = Object.keys(prog.lit).length;
+  $("mReview").classList.toggle("ready", RicciReview.ready(prog).length > 0);
   const wr = Object.keys(prog.written || {}).length;
   const sp = Object.keys(prog.spoke || {}).length, rd = Object.keys(prog.read || {}).length;
   $("lbar").style.width = (100 * lit / ST.length).toFixed(1) + "%";
@@ -1834,14 +1949,15 @@ const fit = (max, margin) => Math.max(180, Math.min(max, (window.innerWidth || 1
 const CARD = fit(260, 70);
 function setView(v) {
   if (view === "story") RicciStory.leave();
-  if (v === "story" && autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-  document.body.classList.toggle("story", v === "story");
-  view = v; ["Walk","Hear","Write","Speak","Read","Build","Story"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
+  if ((v === "story" || v === "review") && autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  document.body.classList.toggle("noroad", v === "story" || v === "review"); // Story has its map; in Review the road would show the answers
+  view = v; ["Walk","Hear","Write","Speak","Read","Build","Story","Review"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
   if (v === "hear") RicciHear.draw($("card"), say, i => { setView("walk"); go(i); });
   else if (v === "write") RicciWrite.draw($("card"), WCTX);
   else if (v === "speak") RicciSpeak.draw($("card"), SCTX);
   else if (v === "read") { RicciRead.draw($("card"), SCTX); SCTX.scroll = false; }
   else if (v === "build") RicciBuild.draw($("card"), SCTX);
+  else if (v === "review") RicciReview.draw($("card"), SCTX);
   else if (v === "story") RicciStory.draw($("card"), SCTX);
   else drawCard();
 }
@@ -1856,9 +1972,11 @@ const SCTX = {
   go: i => { setView("walk"); go(i); },
   spoke: (text, close) => { if (!close) return; prog.spoke = prog.spoke || {}; prog.spoke[text] = (prog.spoke[text] || 0) + 1; save(); drawRoad(); },
   builtIt: place => { prog.built = prog.built || {}; prog.built[place] = (prog.built[place] || 0) + 1; save(); drawRoad(); },
+  reviewed: (ch, e) => { prog.review = prog.review || {}; prog.review[ch] = e; save(); drawRoad(); },
   storyAt: id => { prog.story = id; save(); },
   readIt: place => { prog.read = prog.read || {}; prog.read[place] = (prog.read[place] || 0) + 1; save(); drawRoad(); }
 };
+$("mReview").onclick = () => { $("mReview").blur(); setView("review"); }; // so Space reaches the card
 $("mStory").onclick = () => setView("story");
 $("mBuild").onclick = () => setView("build");
 $("mSpeak").onclick = () => setView("speak"); $("mRead").onclick = () => { SCTX.scroll = true; setView("read"); };
@@ -1870,6 +1988,7 @@ $("mWalk").onclick = () => setView("walk"); $("mHear").onclick = () => setView("
   $("voice").onchange = () => { voiceKey = $("voice").value; prog.voice = voiceKey; save(); };
 })();
 function go(i) {
+  if (!prog.lit[ST[i].n]) RicciReview.start(prog, ST[i].char);
   cur = i; prog.cur = i; prog.lit[ST[i].n] = 1; save();
   drawRoad();
   if (view === "write") RicciWrite.draw($("card"), WCTX);
@@ -1903,6 +2022,7 @@ $("roadBtn").onclick = () => {
 };
 $("w0").onclick = () => setWalk(0); $("w1").onclick = () => setWalk(1); $("w2").onclick = () => setWalk(2);
 document.addEventListener("keydown", e => {
+  if (view === "review") { RicciReview.key(e); return; }
   if (view === "story") { if (e.key === "ArrowRight") RicciStory.step(SCTX, 1); else if (e.key === "ArrowLeft") RicciStory.step(SCTX, -1); return; }
   if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
   else if (e.key === " ") { e.preventDefault(); writer && writer.animateCharacter(); }

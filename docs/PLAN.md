@@ -109,7 +109,7 @@ becomes a second, shorter walk in the opposite direction.
 5. **Words 詞**: two characters join into a word (火 + 山 = 火山 volcano).
 6. **Sentences 句**: build sentences from tiles of learned characters, simple
    patterns first (是, 有, 在, 不, 嗎), then pair lines like couplets.
-7. **Review 溫**: lanterns, 1-2-4-8-16 days.
+7. **Review 溫**: lanterns, 1-2-4-8-16 days. *(Built 26 December 2026.)*
 8. **StoryMap 利瑪竇之路**: below.
 
 ## 5. StoryMap: "Our road to Beijing"
