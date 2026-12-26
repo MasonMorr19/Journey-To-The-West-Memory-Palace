@@ -6,6 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import build_data  # noqa: E402
+import build_map  # noqa: E402
 import make_audio  # noqa: E402
 
 
@@ -51,6 +52,20 @@ class Clips(unittest.TestCase):
         index = (ROOT / "web" / "data" / "audio-index.js").read_text(encoding="utf-8")
         for r in json.loads((ROOT / "data" / "friendship.json").read_text(encoding="utf-8"))["maxims"]:
             self.assertIn(json.dumps("".join(t.split("|")[0] for t in r["zh"].split()), ensure_ascii=False), index)
+
+
+class Map(unittest.TestCase):
+    def test_clip_cuts_to_the_box(self):
+        got = build_map.clip([[-5, -5], [5, -5], [5, 5], [-5, 5]], (0, 0, 10, 10))
+        self.assertEqual(build_map.area(got), 25)
+        self.assertEqual(build_map.clip([[20, 20], [21, 20], [21, 21]], (0, 0, 10, 10)), [])
+
+    def test_coast_across_180_degrees_is_continuous(self):
+        got = build_map.unwrap([[179, 60], [-179, 61], [-178, 62], [179, 63]])
+        self.assertEqual([x for x, _ in got], [179, 181, 182, 179])
+
+    def test_simplify_keeps_corners(self):
+        self.assertEqual(build_map.simplify([[0, 0], [1, 0.001], [2, 0], [2, 5]]), [[0, 0], [2, 0], [2, 5]])
 
 
 class Palace(unittest.TestCase):

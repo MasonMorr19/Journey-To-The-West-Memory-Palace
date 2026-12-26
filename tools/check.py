@@ -72,6 +72,14 @@ def main():
           len(order) == len(fr) and order == sorted(order) and len(set(order)) == len(ids) and ids[-1:] == ["peace"])
     threaded = [c for c in heads if any(c in r["zh"] for r in fr)]
     check("friendship reaches at least 19 stations", len(threaded) >= 19, f"{len(threaded)}: {''.join(threaded)}")
+    t = (ROOT / "web" / "data" / "map-data.js").read_text(encoding="utf-8")
+    m = json.loads(t[t.index("=") + 1:].rstrip().rstrip(";"))
+    told = [p for c in m["chapters"] for p in c["places"]]
+    check("story visits every place once, in palace order", sorted(told) == sorted(places) and [p for p in told if p != "hall"] == [p for p in places if p != "hall"], f"{len(m['chapters'])} chapters, {len(told)} places")
+    stops = [p for p in told if p != "hall"]
+    check("story road has a leg to every stop", sorted(m["legs"]) == sorted(stops[1:]) and all(g["mode"] in ("sea", "river", "land") for g in m["legs"].values()))
+    check("every story chapter has a text and a source", all(c["text"] and c["source"] for c in m["chapters"]))
+    check("story ends on 和平 (peace)", "和平" in m["chapters"][-1]["text"])
     nat = sum(1 for r in rd if not r["native_check"])
     rows.append(("readings waiting for a native speaker check ⚠️", True, f"{nat} of {len(rd)}"))
     pending = [f"{s['n']} {s['char']}" for s in st if s["verify"]]

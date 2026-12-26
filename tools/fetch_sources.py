@@ -29,6 +29,18 @@ SOURCES = [
      "https://registry.npmjs.org/cedict-json/-/cedict-json-1.3.20251213.tgz",
      "9a1857e4eb6f1cfd558eee6b31fe55bf850765b1fa7c5bc640af5b703b5f8949",
      "CC BY-SA 4.0 (CC-CEDICT)"),
+    ("world-atlas-2.0.2.tgz",
+     "https://registry.npmjs.org/world-atlas/-/world-atlas-2.0.2.tgz",
+     "032e7765f2ce00edaeafec23ff22bc3b77e42987c257da944cc585b452c05b97",
+     "public domain (Natural Earth coastline)"),
+    ("ne_10m_rivers.geojson",
+     "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_rivers_lake_centerlines.geojson",
+     "bb854a900ecbd3b408df46d5e16e3e0f974ba55993f9d8b5c26e855273c0905a",
+     "public domain (Natural Earth rivers)"),
+    ("ne_50m_lakes.geojson",
+     "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_lakes.geojson",
+     "d350b75978b26fe839b797c2c529b2fb8f47fb3983c03f4964e36d5df9378a52",
+     "public domain (Natural Earth lakes)"),
 ]
 
 

@@ -3,7 +3,7 @@
     python tools/build_single.py          # writes dist/ricci-palace.html
     python tools/build_single.py --check  # fail if dist/ is stale
 
-It is the SAME page as web/index.html: every <script src="..."> is inlined, and recorded
+It is the SAME page as web/index.html: every <script src="..."> and stylesheet is inlined, and recorded
 clips (if any) become data: URLs. Nothing is edited by hand, so desktop and phone match.
 """
 import base64
@@ -38,6 +38,8 @@ def build():
         return f"<script>/* {src} */\n{js}\n</script>"
 
     out = re.sub(r'<script src="([^"]+)"></script>', script, html)
+    out = re.sub(r'<link rel="stylesheet" href="([^"]+)">',
+                 lambda m: "<style>\n" + (WEB / m.group(1)).read_text(encoding="utf-8") + "\n</style>", out)
     if 'src="' in re.sub(r"<script>.*?</script>", "", out, flags=re.S):
         sys.exit("FAIL a file reference is left in the single page")
     return out

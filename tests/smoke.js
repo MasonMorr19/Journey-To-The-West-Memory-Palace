@@ -101,6 +101,31 @@ const path = require('path');
   if (!/Built/.test(filled)) errors.push('fill: never accepted: ' + filled);
   const lan2 = await pg.textContent('#lanterns');
   if (!/built/.test(lan2)) errors.push('lanterns do not count built: ' + lan2);
+  // 🗺 Story: every chapter opens in turn, its road is drawn, and a character leads to its station
+  await pg.click('#mStory'); await pg.waitForSelector('#storymap path.stop');
+  const stops = await pg.$$eval('#storymap path.stop', e => e.length);
+  if (stops !== 25) errors.push('story: ' + stops + ' stops on the map');
+  await pg.click('#chapters button:nth-child(3)');
+  await pg.click('#stNext'); await pg.waitForSelector('.walker'); await pg.waitForTimeout(1500);
+  await pg.screenshot({ path: out + '/12-story-sea.png' });
+  const chapters = await pg.$$eval('#chapters button', e => e.length);
+  for (let i = 5; i <= chapters; i++) {
+    await pg.keyboard.press('ArrowRight');
+    if ((await pg.textContent('.chno')) !== String(i)) errors.push('story: chapter ' + i + ' did not open');
+  }
+  await pg.click('#stPrev'); await pg.$eval('#stNext', e => e.scrollIntoView({ block: 'end' })); await pg.click('#stNext'); await pg.waitForTimeout(200);
+  const seen = await pg.evaluate(() => { const t = document.querySelector('#storypanel h2').getBoundingClientRect(), m = document.querySelector('#storymap').getBoundingClientRect();
+    return t.top >= 0 && (innerWidth > 820 || t.top >= m.bottom); });
+  if (!seen) errors.push('story: a new chapter does not start at its title');
+  if (!/和平/.test(await pg.textContent('.tale'))) errors.push('story: does not end on peace');
+  await pg.click('#chapters button:nth-child(12)'); await pg.waitForTimeout(300);
+  await pg.screenshot({ path: out + '/13-story-beijing.png' });
+  await pg.click('#stWhole'); await pg.waitForTimeout(300);
+  await pg.screenshot({ path: out + '/14-story-whole.png' });
+  await pg.click('#storypanel .chip');
+  if (!/Beijing/.test(await pg.textContent('.where'))) errors.push('story: character did not open its station');
+  await pg.click('#tomap');
+  if ((await pg.textContent('.chno')) !== '12') errors.push('station card did not open its chapter');
   console.log(JSON.stringify({ ch, frames, wmsg, cols, cards, lan: lan2, built, filled }));
   if (!/✓ Stroke 1/.test(wmsg)) errors.push('first stroke not accepted: ' + wmsg);
   await b.close();

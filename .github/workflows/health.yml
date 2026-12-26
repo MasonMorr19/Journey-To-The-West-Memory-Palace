@@ -15,6 +15,8 @@ jobs:
         run: python tools/fetch_sources.py
       - name: Generated data is up to date
         run: python tools/build_data.py --check
+      - name: Map and story are up to date
+        run: python tools/build_map.py --check
       - name: Phone copy matches the desktop page
         run: python tools/build_single.py --check
       - name: Palace invariants
