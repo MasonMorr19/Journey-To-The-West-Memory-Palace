@@ -114,6 +114,9 @@ becomes a second, shorter walk in the opposite direction.
 
 ## 5. StoryMap: "Our road to Beijing"
 
+**Built (26 December 2026)** as the Story room inside the same page, not a separate one, so the sound, the lanterns
+and the phone copy are shared. It has fifteen chapters (twelve on Ricci's road, three onward) to match the city design in LOCI.md.
+
 A separate offline page, told in "we" as if we made the journey: ten
 chapters, one per hall, each opening the hall's ten characters. Same recipe
 as the Diwa StoryMaps: Leaflet bundled in the page, Natural Earth outlines,

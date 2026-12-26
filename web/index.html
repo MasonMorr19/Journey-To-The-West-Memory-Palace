@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>利瑪竇記憶宮殿 · Ricci Memory Palace</title>
 <meta name="claude:search" content="An offline memory palace for learning traditional Chinese characters along Matteo Ricci's road from Macerata to Beijing. Walk 79 stations, hear each character, see its parts and stroke order, and trace it on a red practice grid. Dark lacquer background with rice-paper writing squares; a language-learning flashcard and handwriting app.">
+<link rel="stylesheet" href="vendor/leaflet.css">
 <style>
 :root{--paper:#f3ead3;--card:rgba(40,28,22,.72);--ink:#f1ead9;--soft:#b9ab92;--seal:#d0483c;--jade:#4fb38a;--gold:#d9a845;--line:rgba(217,168,69,.28);
  --tile:rgba(255,248,230,.06);--tile2:rgba(217,168,69,.22);--ok:rgba(79,179,138,.22);--no:rgba(208,72,60,.22);
@@ -217,6 +218,34 @@ select option{background:#2b1b14;color:#f1ead9}
 .bpool{display:flex;flex-wrap:wrap}
 .bline{font-size:2.1rem;line-height:1.5;margin-bottom:.6rem}
 .bgap{display:inline-block;min-width:2.2em;text-align:center;border-bottom:3px solid var(--seal);color:var(--gold)}
+/* 🗺 Story room: the map takes the place of the road list */
+.story .shell{grid-template-columns:7rem minmax(0,1fr)}
+.story .roadwrap{display:none}
+.storygrid{display:grid;gap:1.2rem;align-items:start}
+.mapside{position:relative;min-width:0}
+#storymap{height:46vh;min-height:300px;border:2px solid var(--gold);border-radius:.6rem;background:#1b2a31;font:inherit;z-index:0}
+#stWhole{position:absolute;top:.6rem;right:.6rem;z-index:1;background:#2b1d16}
+.maplabel.leaflet-tooltip{background:rgba(30,19,14,.9);color:var(--ink);border:1px solid var(--gold);font-size:1rem;padding:.05rem .5rem;box-shadow:none}
+.maplabel.leaflet-tooltip::before{display:none}
+#storymap .leaflet-control-attribution{background:rgba(30,19,14,.8);color:var(--soft);font-size:.7rem}
+#storymap .leaflet-bar a{background:#2b1d16;color:var(--ink);border-color:var(--line)}
+.walker{font-size:1.5rem;line-height:30px;text-align:center;filter:drop-shadow(0 1px 3px #000)}
+#chapters{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.8rem}
+#chapters button{min-width:2.3rem;padding:.25rem .3rem;font-size:.95rem}
+#storypanel h2{font-size:1.7rem;font-weight:normal;margin:.1rem 0;line-height:1.25}
+.chno{display:inline-block;min-width:2.1rem;margin-right:.6rem;border-radius:.3rem;background:var(--seal);color:#fff4e6;text-align:center;font-size:1.3rem;line-height:2.1rem;vertical-align:.12em}
+#storypanel{scroll-margin-top:5.5rem}
+#stMean.on{background:var(--tile2);border-color:var(--gold);color:var(--ink)}
+.tale{margin:.6rem 0;max-width:42rem}
+.storynav{margin:.8rem 0}
+.storynav button:disabled{opacity:.4;cursor:default}
+.stopcard{background:var(--tile);border:1px solid var(--line);border-radius:.6rem;padding:.7rem 1rem;margin-bottom:.7rem}
+.stopcard h4{margin:0 0 .2rem;font-size:1rem;color:var(--gold);letter-spacing:0}
+.stopcard .chips{margin-top:.5rem}
+.stopcard .chip{font-family:inherit;color:var(--ink)}
+.storyline{font-size:1.6rem;line-height:1.4}
+.storypy{font-size:1.05rem}
+@media (min-width:1100px){.storygrid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.mapside{position:sticky;top:5.5rem}#storymap{height:calc(100vh - 11rem)}}
 .t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}.t4{color:var(--t4)}.t5{color:var(--t5)}
 /* phone rules that must come after the base rules above */
 @media (max-width:820px){
@@ -225,6 +254,12 @@ select option{background:#2b1b14;color:#f1ead9}
  .step .num{width:1.5rem;height:1.5rem;line-height:1.4rem;font-size:.85rem}
  .steps .stepnote{grid-column:1/-1}
  #road .place{padding-bottom:.5rem}
+ .story .shell{grid-template-columns:minmax(0,1fr)}
+ .mapside{position:sticky;top:0;z-index:4}
+ #storymap{height:36vh;min-height:220px}
+ #storypanel{scroll-margin-top:calc(max(36vh,220px) + 1rem)}
+ .maplabel span{display:none}
+ .storyline{font-size:1.45rem}
 }
 </style>
 </head>
@@ -250,19 +285,23 @@ select option{background:#2b1b14;color:#f1ead9}
     <button id="mBuild"><span class="ic">🧱</span><span class="lb">Build</span></button>
     <div class="grp">用 Use</div>
     <button id="mRead"><span class="ic">📖</span><span class="lb">Read</span></button>
+    <button id="mStory"><span class="ic">🗺</span><span class="lb">Story</span></button>
   </nav>
   <div class="roadwrap"><button id="roadBtn" class="iconbtn">📍 <span id="roadNow"></span> ▾</button><nav id="road" aria-label="Palace road"></nav></div>
   <section id="card" aria-live="polite"></section>
 </div>
-<footer>Strokes: hanzi-writer (MIT) with Make Me a Hanzi data (Arphic PL). Parts: Make Me a Hanzi (LGPL). Words: CC-CEDICT (CC BY-SA 4.0). Works offline.</footer>
+<footer>Strokes: hanzi-writer (MIT) with Make Me a Hanzi data (Arphic PL). Parts: Make Me a Hanzi (LGPL). Words: CC-CEDICT (CC BY-SA 4.0). Map: Leaflet (BSD) with Natural Earth. Works offline.</footer>
 <script src="vendor/hanzi-writer.min.js"></script>
 <script src="data/ricci-data.js"></script>
 <script src="data/audio-index.js"></script>
+<script src="vendor/leaflet.js"></script>
+<script src="data/map-data.js"></script>
 <script src="hear.js"></script>
 <script src="write.js"></script>
 <script src="speak.js"></script>
 <script src="read.js"></script>
 <script src="build.js"></script>
+<script src="story.js"></script>
 <script>
 "use strict";
 const D = window.RICCI_DATA;
@@ -382,7 +421,7 @@ function drawCard() {
       <div class="gloss">${esc(s.gloss)}</div>
       <div style="margin-top:.5rem"><span class="hook">${hookIcon(s.hook)}</span>${s.ten ? '<span class="tenmark">十 Ricci\'s tenth-place mark</span>' : ""}</div>
       <div class="controls">
-        <button id="hear">🔊 Hear</button><button id="strokes">▶ Watch strokes</button><button id="towrite">✍ Write it</button>
+        <button id="hear">🔊 Hear</button><button id="strokes">▶ Watch strokes</button><button id="towrite">✍ Write it</button><button id="tomap">🗺 On the map</button>
         <button id="prev">◀</button><button id="next">▶</button><button id="auto">${autoTimer ? "⏸ Stop walk" : "🚶 Walk on"}</button>
       </div>
     </div>
@@ -415,6 +454,7 @@ function drawCard() {
   $("prev").onclick = () => step(-1); $("next").onclick = () => step(1);
   $("auto").onclick = toggleAuto;
   $("towrite").onclick = () => setView("write");
+  $("tomap").onclick = () => { RicciStory.toPlace(s.place); setView("story"); };
   if ($("tofriend")) $("tofriend").onclick = () => { RicciRead.shelf("friend"); setView("read"); };
   $("card").querySelectorAll(".mx").forEach(el => el.onclick = () => { RicciRead.maxim(+el.dataset.n); setView("read"); });
   $("card").querySelectorAll(".part").forEach(el => el.onclick = () => { say(el.dataset.ch); });
@@ -460,12 +500,16 @@ let view = "walk";
 const fit = (max, margin) => Math.max(180, Math.min(max, (window.innerWidth || 1024) - margin));
 const CARD = fit(260, 70);
 function setView(v) {
-  view = v; ["Walk","Hear","Write","Speak","Read","Build"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
+  if (view === "story") RicciStory.leave();
+  if (v === "story" && autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+  document.body.classList.toggle("story", v === "story");
+  view = v; ["Walk","Hear","Write","Speak","Read","Build","Story"].forEach(k => $("m" + k).classList.toggle("on", v === k.toLowerCase()));
   if (v === "hear") RicciHear.draw($("card"), say, i => { setView("walk"); go(i); });
   else if (v === "write") RicciWrite.draw($("card"), WCTX);
   else if (v === "speak") RicciSpeak.draw($("card"), SCTX);
   else if (v === "read") { RicciRead.draw($("card"), SCTX); SCTX.scroll = false; }
   else if (v === "build") RicciBuild.draw($("card"), SCTX);
+  else if (v === "story") RicciStory.draw($("card"), SCTX);
   else drawCard();
 }
 const WCTX = {
@@ -476,11 +520,13 @@ const WCTX = {
 const SCTX = {
   cur: () => cur, say, toned, prog: () => prog, step: d => step(d), scroll: true,
   visible: place => walk === 0 || PL[place].walk === walk,
-  go: i => { view = "walk"; go(i); setView("walk"); },
+  go: i => { setView("walk"); go(i); },
   spoke: (text, close) => { if (!close) return; prog.spoke = prog.spoke || {}; prog.spoke[text] = (prog.spoke[text] || 0) + 1; save(); drawRoad(); },
   builtIt: place => { prog.built = prog.built || {}; prog.built[place] = (prog.built[place] || 0) + 1; save(); drawRoad(); },
+  storyAt: id => { prog.story = id; save(); },
   readIt: place => { prog.read = prog.read || {}; prog.read[place] = (prog.read[place] || 0) + 1; save(); drawRoad(); }
 };
+$("mStory").onclick = () => setView("story");
 $("mBuild").onclick = () => setView("build");
 $("mSpeak").onclick = () => setView("speak"); $("mRead").onclick = () => { SCTX.scroll = true; setView("read"); };
 $("mWalk").onclick = () => setView("walk"); $("mHear").onclick = () => setView("hear"); $("mWrite").onclick = () => setView("write");
@@ -524,6 +570,7 @@ $("roadBtn").onclick = () => {
 };
 $("w0").onclick = () => setWalk(0); $("w1").onclick = () => setWalk(1); $("w2").onclick = () => setWalk(2);
 document.addEventListener("keydown", e => {
+  if (view === "story") { if (e.key === "ArrowRight") RicciStory.step(SCTX, 1); else if (e.key === "ArrowLeft") RicciStory.step(SCTX, -1); return; }
   if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1);
   else if (e.key === " ") { e.preventDefault(); writer && writer.animateCharacter(); }
 });
