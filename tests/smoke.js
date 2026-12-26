@@ -126,6 +126,26 @@ const path = require('path');
   if (!/Beijing/.test(await pg.textContent('.where'))) errors.push('story: character did not open its station');
   await pg.click('#tomap');
   if ((await pg.textContent('.chno')) !== '12') errors.push('station card did not open its chapter');
+  // 🍵 Review: lit today means nothing today; tomorrow a round of ten; again resets, remembered moves on
+  await pg.click('#mReview');
+  if (!/Nothing to warm up/.test(await pg.textContent('#card'))) errors.push('review: new lanterns should wait a day');
+  const later = days => pg.evaluate(d => { for (const e of Object.values(prog.review)) e.due -= d; drawRoad(); setView('walk'); setView('review'); }, days);
+  await later(1);
+  if (!(await pg.$('#mReview.ready'))) errors.push('review: no light on the button');
+  await pg.screenshot({ path: out + '/15-review-ask.png' });
+  if (await pg.isVisible('#road')) errors.push('review: the road list shows the answers');
+  await pg.click('#rvHint'); await pg.keyboard.press('Space'); await pg.waitForSelector('#rvYes');
+  await pg.screenshot({ path: out + '/16-review-answer.png' });
+  await pg.click('#rvNo');  // 武 forgotten: it returns at the end of the round
+  let cardsSeen = 1;
+  while (await pg.$('#rvShow')) { await pg.click('#rvShow'); await pg.keyboard.press('2'); if (++cardsSeen > 20) break; }
+  if (cardsSeen !== 11) errors.push('review: ' + cardsSeen + ' cards in a round of ten with one slip');
+  const gaps = await pg.evaluate(() => [prog.review['武'].s, prog.review['要'].s]);
+  if (gaps.join() !== '0,1') errors.push('review: steps after the round ' + gaps);
+  await pg.screenshot({ path: out + '/17-review-done.png' });
+  await pg.click('#rvMore'); await pg.waitForSelector('#rvShow');
+  const steps = await pg.evaluate(() => { let e = null, now = 100, g = []; for (let k = 0; k < 7; k++) { e = RicciReview.grade(e, true, now); g.push(e.due - now); now = e.due; } return g.join(); });
+  if (steps !== '1,2,4,8,16,16,16') errors.push('review: gaps are ' + steps);
   console.log(JSON.stringify({ ch, frames, wmsg, cols, cards, lan: lan2, built, filled }));
   if (!/✓ Stroke 1/.test(wmsg)) errors.push('first stroke not accepted: ' + wmsg);
   await b.close();

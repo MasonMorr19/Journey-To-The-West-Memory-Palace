@@ -69,6 +69,12 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   the first wrong tile and you try again. **填 Fill the gap**: one palace word is missing; choose it from four
   (a wrong pick says what that word means). The finished line shows with pinyin, plays, and counts as 🧱
   beside the lanterns. It checks against the palace's own line, so another good word order may be refused.
+- **🍵 Review room** (溫習 *wēnxí*, "warm up what you learned"): every character you have lit comes back after
+  1, 2, 4, 8, then every 16 days. First you see it, next time you hear it, then you must find it by its place.
+  *🏛 Walk there* gives the memory picture as a hint; **Show me**, then judge yourself: **記得** remembered or **再** again
+  (again brings it back at the end of the round, then tomorrow). A round is ten at most, in road order. There are no
+  streaks and no counts of what is waiting, only a small gold light on the button when something is ready. Five
+  shelves of lanterns show how far each character has come. Keys: Space shows, 1 again, 2 remembered.
 - **🗺 Story room** (利瑪竇之路, our road to Beijing): the StoryMap. Fifteen short chapters told in "we", from Macerata
   to Beijing (1552-1610), then our own road onward to the bridge and 和平. **Travel on ▶** draws the next stretch of road
   with a small traveller in front (⛵ sea, 🛶 river, 🚶 land); each place shows its reading (🔊) and its station
@@ -77,7 +83,7 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   sketch. The text and road live in [`data/story.json`](data/story.json), with a source for every chapter.
 - **Layout (December 2026 redesign):** a slim top bar (seal 硯, title, a lantern progress bar, and ⚙ for the
   walk filter and voice). On the left, the rooms are grouped the way study goes: **學 Learn** (Station, Write),
-  **練 Practise** (Hear, Speak, Build), **用 Use** (Read, Story). The road is drawn as a journey line: each city
+  **練 Practise** (Hear, Speak, Build, Review), **用 Use** (Read, Story). The road is drawn as a journey line: each city
   is a stop whose lantern fills as you light its stations, and the red ring marks where you are. Each station
   card opens with a five-step guide (**看 See · 聽 Hear · 寫 Write · 說 Say · 讀 Read**) that ticks off what you
   have done and highlights the next step. On a phone the rooms become a bottom tab bar and the road folds
@@ -101,7 +107,7 @@ no internet: strokes, parts and words are all in `web/data/ricci-data.js`.
   are spoken through a same-sound character (樂 as 岳 yuè) so the voice says the palace reading.
   Until then the app uses the browser's own Chinese voice; if the browser has none (Brave, some Windows
   setups), a red note at the bottom says so instead of staying silent.
-- Browser check: `node tests/smoke.js` (Playwright) walks all 79 stations, hears, writes a stroke, records with a fake microphone in Speak, opens all 26 readings, travels the 15 story chapters, builds a line in Build (wrong order, then right) and fills a gap, and saves
+- Browser check: `node tests/smoke.js` (Playwright) walks all 79 stations, hears, writes a stroke, records with a fake microphone in Speak, opens all 26 readings, travels the 15 story chapters, reviews two rounds, builds a line in Build (wrong order, then right) and fills a gap, and saves
   screenshots; `node tests/smoke.js OUT dist/ricci-palace.html` tests the phone copy and
   `node tests/smoke.js OUT web/index.html phone` tests at iPhone size with touch.
 
