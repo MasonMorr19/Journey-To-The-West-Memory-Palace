@@ -10,6 +10,8 @@ import hashlib
 import pathlib
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -52,13 +54,27 @@ def sha256(path):
     return h.hexdigest()
 
 
+def download(url, path, tries=5):
+    """The hosts answer 5xx or 429 when busy: wait 2, 4, 8, 16 seconds and try again."""
+    for k in range(1, tries + 1):
+        try:
+            urllib.request.urlretrieve(url, path)
+            return
+        except urllib.error.URLError as e:
+            code = getattr(e, "code", 503)  # no code: the connection itself failed
+            if k == tries or (code < 500 and code != 429):
+                raise
+            print(f"  {e}; trying again")
+            time.sleep(2 ** k)
+
+
 def fetch():
     CACHE.mkdir(parents=True, exist_ok=True)
     for name, url, want, _lic in SOURCES:
         path = CACHE / name
         if not path.exists() or sha256(path) != want:
             print(f"downloading {name}")
-            urllib.request.urlretrieve(url, path)
+            download(url, path)
         got = sha256(path)
         if got != want:
             sys.exit(f"FAIL {name}: sha256 {got} != pinned {want}. Upstream changed; "
